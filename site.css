@@ -1,18 +1,20 @@
 #landing{
   color-scheme:light;
   --ink:#102c50;
+  --second:#354e69;
   --sky:radial-gradient(ellipse 65% 42% at 50% 65%,#ffeed0 0%,#ffe5d680 34%,transparent 75%),linear-gradient(180deg,#d6e6fb 0%,#eef4fa 32%,#fff6e8 53%,#f3d6ca 67%,#b6d2da 69%);
   --sun:linear-gradient(180deg,#ff9861,#ffbb73);
   --halo:#ffb57250;
   --ocean:linear-gradient(#8ab2c6,#427da4 35%,#144679 95%);
   --veil:#f8fcff70;
-  --horizon:67%;
-  --diameter:min(clamp(64px,8.7vw,152px),12.5svh);
+  --horizon:64%;
+  --diameter:clamp(64px,min(8.7vw,13svh),152px);
   --pad:clamp(22px,4.4vw,78px)
 }
 #landing[data-theme="night"]{
   color-scheme:dark;
   --ink:#f6f4ec;
+  --second:#d7e6f8;
   --sky:radial-gradient(ellipse 65% 40% at 50% 65%,#d5c5c764 0%,#b484922d 43%,transparent 75%),linear-gradient(180deg,#071835,#153464 36%,#36517d 51%,#876f91 66%,#283d68 69%);
   --sun:linear-gradient(180deg,#fff7d6,#fff1d8);
   --halo:#fff3c944;
@@ -40,22 +42,35 @@ html,body{width:100%;margin:0;min-height:100%}
 #landing button:active{transform:scale(.94)}
 #landing .day,#landing .play,#landing[data-theme="night"] .moon,#landing[data-paused="true"] .pause{display:none}
 #landing[data-theme="night"] .day,#landing[data-paused="true"] .play{display:block}
-#landing .intro{position:absolute;inset:0;display:grid;place-items:center;text-align:center;z-index:1;pointer-events:none}
-#landing #title{
-  --tracking:.21em;
-  margin:0;padding-inline-start:var(--tracking);color:var(--ink);
+#landing .intro{position:absolute;top:35%;left:50%;width:100%;transform:translate(-50%,-50%);text-align:center;z-index:1;padding:0 12px}
+#landing h1{color:var(--ink);
+  margin:0;padding:0 0 0 .035em;
   font-family:"Avenir Next","Helvetica Neue","Segoe UI",Arial,sans-serif;
-  font-weight:500;font-size:clamp(16px,min(5.4vw,3.8vh),49px);font-size:clamp(16px,min(5.4vw,3.8svh),49px);
-  letter-spacing:var(--tracking);line-height:1.1;white-space:nowrap;text-transform:uppercase
+  font-weight:400;font-size:clamp(44px,min(12.8vw,17.5svh),232px);letter-spacing:.035em;
+  font-kerning:normal;line-height:1.08;white-space:nowrap
+}
+#landing .intro p{
+  --tracking:.22em;
+  display:flex;align-items:center;justify-content:center;white-space:nowrap;
+  margin:clamp(18px,3svh,40px) auto 0;min-height:1.6em;
+  color:var(--second);font-size:clamp(11px,1vw,16px);line-height:1.6
+}
+#landing .intro p span{
+  font-size:.82em;font-weight:550;text-transform:uppercase;
+  letter-spacing:var(--tracking);padding-inline-start:var(--tracking)
 }
 #landing button[hidden]{display:none}
 @media(max-aspect-ratio:4/5){
-  #landing{--horizon:65%;--diameter:min(clamp(62px,18vw,107px),10.5svh);--pad:6vw}
-  #landing header{top:max(24px,env(safe-area-inset-top))}
+  #landing{--horizon:62%;--diameter:clamp(62px,18vw,107px);--pad:6vw}
+  #landing h1{color:var(--ink);font-size:clamp(40px,16.3vw,165px)}
+  #landing .intro p{font-size:12px;margin-top:20px}
+  #landing header{background:none;border:0;top:max(24px,env(safe-area-inset-top))}
 }
 @media(max-height:510px) and (orientation:landscape){
-  #landing header{top:max(10px,env(safe-area-inset-top))}
-  #landing{--diameter:11svh}
+  #landing header{background:none;border:0;top:max(10px,env(safe-area-inset-top))}
+  #landing h1{color:var(--ink);font-size:19svh}
+  #landing .intro p{margin-top:2svh;font-size:11px}
+  #landing{--diameter:12svh;--horizon:66%}
 }
 /* Main connection surface */
 #landing .dock{position:absolute;z-index:2;left:0;right:0;top:80%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:13px}
@@ -67,7 +82,7 @@ html,body{width:100%;margin:0;min-height:100%}
 #landing .dock #explore{color:white;gap:6px;background:#09305440;box-shadow:inset 0 0 0 1px #e3f4ff7d;backdrop-filter:blur(14px);text-shadow:0 1px 8px #09234070}
 #landing .dock #explore:hover{background:#17334f75;transform:translateY(-2px)}
 #landing .dock #explore svg{width:15px;height:15px}
-#connectHint{position:absolute;top:calc(80% + 41px);left:5%;right:5%;text-align:center;font-size:13px;line-height:1.65;color:white;z-index:2;text-shadow:0 1px 6px #092345}
+#connectHint,#landing noscript{position:absolute;top:calc(80% + 41px);left:5%;right:5%;text-align:center;font-size:13px;line-height:1.65;color:white;z-index:2;text-shadow:0 1px 6px #092345}
 #landing .dock button:disabled{opacity:.78}
 @media(max-width:460px){
  #landing .dock{gap:10px}
@@ -109,6 +124,6 @@ html,body{width:100%;margin:0;min-height:100%}
 #landing #back{position:absolute;bottom:max(4svh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:auto;height:45px;padding:0 18px 0 20px;border-radius:24px;background:none;color:#d6effad9;font-weight:500;letter-spacing:.21em;font-size:12px;text-shadow:0 2px 10px #00152b}
 #landing #back:hover{color:white;background:#b9e1ff1c}
 #landing[data-fallback] #pearl:before{content:"珍珠";opacity:1;display:grid;place-items:center}
-@media(max-width:359px){#landing .dock{gap:7px}#landing .dock button{padding:0 11px}#landing .dock #connect{padding:0 14px}}
+@media(max-width:359px){#landing .intro p{font-size:11px;--tracking:.18em}#landing .dock{gap:7px}#landing .dock button{padding:0 11px}#landing .dock #connect{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){#landing #entry:not([hidden]) .dock{animation:none}#landing #pearl:before{transition:none}}
 @media(forced-colors:active){#landing #pearl:before{opacity:1;content:"打开珍珠";display:grid;place-items:center}}
