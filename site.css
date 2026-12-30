@@ -1,22 +1,18 @@
 #landing{
   color-scheme:light;
   --ink:#102c50;
-  --second:#354e69;
-  --flame:#eb7549;
   --sky:radial-gradient(ellipse 65% 42% at 50% 65%,#ffeed0 0%,#ffe5d680 34%,transparent 75%),linear-gradient(180deg,#d6e6fb 0%,#eef4fa 32%,#fff6e8 53%,#f3d6ca 67%,#b6d2da 69%);
   --sun:linear-gradient(180deg,#ff9861,#ffbb73);
   --halo:#ffb57250;
   --ocean:linear-gradient(#8ab2c6,#427da4 35%,#144679 95%);
   --veil:#f8fcff70;
-  --horizon:64%;
-  --diameter:clamp(64px,min(8.7vw,13svh),152px);
+  --horizon:67%;
+  --diameter:min(clamp(64px,8.7vw,152px),12.5svh);
   --pad:clamp(22px,4.4vw,78px)
 }
 #landing[data-theme="night"]{
   color-scheme:dark;
   --ink:#f6f4ec;
-  --second:#d7e6f8;
-  --flame:#ffb577;
   --sky:radial-gradient(ellipse 65% 40% at 50% 65%,#d5c5c764 0%,#b484922d 43%,transparent 75%),linear-gradient(180deg,#071835,#153464 36%,#36517d 51%,#876f91 66%,#283d68 69%);
   --sun:linear-gradient(180deg,#fff7d6,#fff1d8);
   --halo:#fff3c944;
@@ -34,7 +30,7 @@ html,body{width:100%;margin:0;min-height:100%}
 #landing .sea{position:absolute;inset:var(--horizon) 0 0;background:var(--ocean)}
 #landing #water{position:absolute;display:block;left:0;top:calc(var(--horizon) - 4%);width:100%;height:calc(104% - var(--horizon))}
 #landing .grain{position:absolute;inset:0;opacity:.065;background-repeat:repeat;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='196' height='196'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.81' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E")}
-#landing .surface{position:relative;height:100vh;height:100svh}
+#landing .surface{position:relative;height:100vh;height:100svh;height:100dvh}
 #landing header{background:none;border:0;position:fixed;z-index:3;right:max(var(--pad),env(safe-area-inset-right));top:max(28px,env(safe-area-inset-top),4.7svh)}
 #landing .actions:not([hidden]){display:flex;align-items:center;gap:6px;margin-right:-9px}
 #landing button{min-height:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation;appearance:none;cursor:pointer;border:none;background:transparent;width:44px;height:44px;padding:0;border-radius:50%;display:grid;place-items:center;color:var(--ink);transition:background .2s,transform .2s}
@@ -44,31 +40,22 @@ html,body{width:100%;margin:0;min-height:100%}
 #landing button:active{transform:scale(.94)}
 #landing .day,#landing .play,#landing[data-theme="night"] .moon,#landing[data-paused="true"] .pause{display:none}
 #landing[data-theme="night"] .day,#landing[data-paused="true"] .play{display:block}
-#landing .intro{position:absolute;top:35.5vh;top:35.5svh;left:50%;width:100%;transform:translate(-50%,-50%);text-align:center;z-index:1;padding:0 12px}
-#landing h1{color:var(--ink);
-  margin:0;padding:0 0 0 .035em;
+#landing .intro{position:absolute;inset:0;display:grid;place-items:center;text-align:center;z-index:1;pointer-events:none}
+#landing #title{
+  --tracking:.21em;
+  margin:0;padding-inline-start:var(--tracking);color:var(--ink);
   font-family:"Avenir Next","Helvetica Neue","Segoe UI",Arial,sans-serif;
-  font-weight:400;font-size:clamp(44px,min(12.8vw,17.5svh),232px);letter-spacing:.035em;
-  font-kerning:normal;line-height:1.08;white-space:nowrap
+  font-weight:500;font-size:clamp(16px,min(5.4vw,3.8vh),49px);font-size:clamp(16px,min(5.4vw,3.8svh),49px);
+  letter-spacing:var(--tracking);line-height:1.1;white-space:nowrap;text-transform:uppercase
 }
-#landing p{margin:clamp(18px,3svh,40px) auto 0;display:flex;align-items:center;justify-content:center;gap:clamp(14px,1.4vw,24px);font-size:clamp(11px,1vw,16px);font-weight:500;color:var(--second);line-height:1.6}
-#landing p [lang="en"]{font-size:.82em;letter-spacing:.22em;text-transform:uppercase;font-weight:550}
-#landing p span:first-child{letter-spacing:.25em}
 #landing button[hidden]{display:none}
-#landing p i{display:block;width:4px;height:4px;background:var(--flame);border-radius:50%;margin-left:-.25em}
 @media(max-aspect-ratio:4/5){
-  #landing{--horizon:62%;--diameter:clamp(62px,18vw,107px);--pad:6vw}
-  #landing .intro{top:35.8svh}
-  #landing h1{color:var(--ink);font-size:clamp(40px,16.3vw,165px)}
-  #landing p{font-size:12px;margin-top:20px}
-  #landing header{background:none;border:0;top:max(24px,env(safe-area-inset-top))}
+  #landing{--horizon:65%;--diameter:min(clamp(62px,18vw,107px),10.5svh);--pad:6vw}
+  #landing header{top:max(24px,env(safe-area-inset-top))}
 }
 @media(max-height:510px) and (orientation:landscape){
-  #landing header{background:none;border:0;top:max(10px,env(safe-area-inset-top))}
-  #landing .intro{top:33.7svh}
-  #landing h1{color:var(--ink);font-size:19svh}
-  #landing p{margin-top:2svh;font-size:11px}
-  #landing{--diameter:12svh;--horizon:66%}
+  #landing header{top:max(10px,env(safe-area-inset-top))}
+  #landing{--diameter:11svh}
 }
 /* Main connection surface */
 #landing .dock{position:absolute;z-index:2;left:0;right:0;top:80%;transform:translateY(-50%);display:flex;align-items:center;justify-content:center;gap:13px}
@@ -80,10 +67,8 @@ html,body{width:100%;margin:0;min-height:100%}
 #landing .dock #explore{color:white;gap:6px;background:#09305440;box-shadow:inset 0 0 0 1px #e3f4ff7d;backdrop-filter:blur(14px);text-shadow:0 1px 8px #09234070}
 #landing .dock #explore:hover{background:#17334f75;transform:translateY(-2px)}
 #landing .dock #explore svg{width:15px;height:15px}
-#connectHint,#landing noscript{position:absolute;top:calc(80% + 41px);left:5%;right:5%;text-align:center;font-size:13px;line-height:1.65;color:white;z-index:2;text-shadow:0 1px 6px #092345}
+#connectHint{position:absolute;top:calc(80% + 41px);left:5%;right:5%;text-align:center;font-size:13px;line-height:1.65;color:white;z-index:2;text-shadow:0 1px 6px #092345}
 #landing .dock button:disabled{opacity:.78}
-#landing .surface{height:100dvh;min-height:380px}
-#landing .intro{top:35%}
 @media(max-width:460px){
  #landing .dock{gap:10px}
  #landing .dock button{height:46px;font-size:13px;padding:0 15px}
@@ -101,11 +86,6 @@ html,body{width:100%;margin:0;min-height:100%}
  #landing .dock #connect:hover,#landing .dock #explore:hover{transform:none}
 }
 
-/* The two captions meet on the same axis as the sun and the reflection. */
-#landing .intro p{display:grid;grid-template-columns:minmax(0,1fr) 4px minmax(0,1fr);white-space:nowrap}
-#landing .intro span:first-child{justify-self:end;margin-right:-.25em}
-#landing .intro span:last-child{justify-self:start}
-#landing .intro i{margin:0}
 #landing #reveal{position:absolute;z-index:1;inset:0;width:100%;height:100%;border-radius:0;transform:none;background:none;touch-action:pan-y pinch-zoom;outline-offset:-6px}
 #landing #reveal:focus-visible:after{content:attr(aria-label);position:absolute;top:79%;padding:11px 19px;border-radius:100px;font-size:14px;background:#f6fbff;color:#103054}
 #landing #reveal[aria-expanded=true]:focus-visible:after{display:none}
@@ -129,6 +109,6 @@ html,body{width:100%;margin:0;min-height:100%}
 #landing #back{position:absolute;bottom:max(4svh,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:auto;height:45px;padding:0 18px 0 20px;border-radius:24px;background:none;color:#d6effad9;font-weight:500;letter-spacing:.21em;font-size:12px;text-shadow:0 2px 10px #00152b}
 #landing #back:hover{color:white;background:#b9e1ff1c}
 #landing[data-fallback] #pearl:before{content:"珍珠";opacity:1;display:grid;place-items:center}
-@media(max-width:359px){#landing .intro p{font-size:11px;gap:11px}#landing .intro p [lang=en]{letter-spacing:.18em}#landing .dock{gap:7px}#landing .dock button{padding:0 11px}#landing .dock #connect{padding:0 14px}}
+@media(max-width:359px){#landing .dock{gap:7px}#landing .dock button{padding:0 11px}#landing .dock #connect{padding:0 14px}}
 @media(prefers-reduced-motion:reduce){#landing #entry:not([hidden]) .dock{animation:none}#landing #pearl:before{transition:none}}
 @media(forced-colors:active){#landing #pearl:before{opacity:1;content:"打开珍珠";display:grid;place-items:center}}
