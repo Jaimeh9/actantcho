@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Actantcho · 即将上线</title>
+  <meta name="description" content="Actantcho 即将上线。Coming soon.">
+  <meta name="theme-color" content="#ecf3fd">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Actantcho">
+  <meta property="og:description" content="即将上线 · Coming soon">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="./mark.svg">
+  <link rel="stylesheet" href="./site.css">
+  <script defer src="./ocean.js"></script>
+</head>
+<body>
+  <div class="scene" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="sea"></div>
+    <canvas id="water"></canvas>
+    <div class="grain"></div>
+  </div>
+  <header>
+    <svg class="monogram" viewBox="0 0 54 48" aria-hidden="true">
+      <path d="M2 42 19.5 6h8L10 42H2Zm18 0 11-23 3.9 8.6L28 42h-8Zm7.5-36L45 42h8L35.5 6h-8Z" fill="currentColor"/>
+      <circle cx="46.3" cy="10.1" r="4.8" fill="var(--flame)"/>
+    </svg>
+    <div class="actions" hidden>
+      <button type="button" id="theme" aria-label="切换到夜景" title="切换到夜景">
+        <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 15.45A8.45 8.45 0 0 1 8.55 4.4 8.47 8.47 0 1 0 19.6 15.45Z"/></svg>
+        <svg class="day" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg>
+      </button>
+      <button type="button" id="motion" aria-label="暂停海浪" title="暂停海浪">
+        <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.6 5.5v13m6.8-13v13" stroke-width="2.25"/></svg>
+        <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="m7.8 5.1 11 6.9-11 6.9Z" fill="currentColor" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <h1 lang="en">Actantcho</h1>
+    <p><span>即将上线</span><i aria-hidden="true"></i><span lang="en">Coming soon</span></p>
+  </main>
+</body>
+</html>
