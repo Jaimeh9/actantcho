@@ -212,6 +212,34 @@ $$('nav button').forEach((btn,n)=>{
   };
 });
 
+function fallback(canvas){
+  canvas.hidden=true;
+  const alt=document.querySelector('#alt');alt.removeAttribute('hidden');
+  document.querySelector('#previewMode').textContent='平面预览';
+  document.querySelector('#drag').hidden=true;
+  document.querySelector('#view').disabled=true;
+  return {show(p){
+    alt.querySelector('.face').setAttribute('transform','translate('+(p.body*.7)+' '+(-p.head*1.55)+')');
+    alt.querySelector('.wingL').setAttribute('transform','rotate('+(-p.left)+' 182 177)');
+    alt.querySelector('.wingR').setAttribute('transform','rotate('+p.right+' 119 177)');
+  },lamp(color){alt.querySelector('circle[cy="188"]').setAttribute("fill","#"+color.toString(16).padStart(6,"0"))},reset(){}};
+}
+function stageReady(){
+  if(stagePromise)return;
+  const canvas=$('#robot'),alt=$('#alt');
+  stage=fallback(canvas);
+  stage.show(displayed);stage.lamp(lightColors[requestedLamp]);
+  text('#previewMode','正在加载 3D');
+  import('./sea.js?v=3').catch(()=>{});
+  stagePromise=import('./stage.js?v=4').then(m=>{
+    canvas.hidden=false;alt.setAttribute('hidden','');$('#drag').hidden=false;$('#view').disabled=false;
+    text('#previewMode','3D 预览');
+    stage=m.robot(canvas,fallback);stage.show(displayed);stage.lamp(lightColors[requestedLamp]);
+  }).catch(()=>{
+    stage=fallback(canvas);stage.show(displayed);stage.lamp(lightColors[requestedLamp]);
+    tell('暂时无法加载 3D，已切换为平面预览。');
+  });
+}
 // Two views share one document. Web Serial grants stay with this tab.
 const connectionHint=()=>serialAvailable()?'':'实机连接请用电脑上的 Chrome 或 Edge 浏览器。';
 function route(control){
@@ -224,9 +252,7 @@ function route(control){
   if(control){
     $('meta[name=theme-color]').content='#f3f6f9';
     $('#deviceTitle').focus({preventScroll:true});
-    if(!stagePromise)stagePromise=Promise.all([import('./stage.js?v=3'),import('./sea.js?v=3')]).then(([m])=>{
-      stage=m.robot($('#robot'));stage.show(displayed);stage.lamp(lightColors[requestedLamp]);
-    }).catch(()=>{stagePromise=null;tell('模型没有加载完成，请刷新网页重试。');});
+    stageReady();
   }else{
     endPreview();stopMac();clearNetwork();$('#toast').hidden=true;$('#connectHint').textContent=connectionHint();
   }
@@ -607,6 +633,7 @@ modal.onclick=e=>{
   const b=modal.getBoundingClientRect();
   if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)modal.close();
 };
-window.speechSynthesis?.getVoices();
+// Local only. Do not touch the speech engine unless the user previews a voice.
+$('#tab-voice').addEventListener('click',()=>{if(!connected())window.speechSynthesis?.getVoices();});
 restoreLocal();
 route(location.hash==='#control');

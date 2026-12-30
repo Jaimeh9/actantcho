@@ -4,19 +4,7 @@ import {RoundedBoxGeometry} from './lib/RoundedBoxGeometry.js';
 import {RoomEnvironment} from './lib/RoomEnvironment.js';
 
 const rad=Math.PI/180;
-function fallback(canvas){
-  canvas.hidden=true;
-  const alt=document.querySelector('#alt');alt.hidden=false;
-  document.querySelector('#previewMode').textContent='平面预览';
-  document.querySelector('#drag').hidden=true;
-  document.querySelector('#view').disabled=true;
-  return {show(p){
-    alt.querySelector('.face').setAttribute('transform','translate('+(p.body*.7)+' '+(-p.head*1.55)+')');
-    alt.querySelector('.wingL').setAttribute('transform','rotate('+(-p.left)+' 182 177)');
-    alt.querySelector('.wingR').setAttribute('transform','rotate('+p.right+' 119 177)');
-  },lamp(color){alt.querySelector('circle[cy="188"]').setAttribute("fill","#"+color.toString(16).padStart(6,"0"))},reset(){}};
-}
-export function robot(canvas){
+export function robot(canvas,fallback){
   let renderer;
   try{
     const context=canvas.getContext('webgl2',{alpha:true,antialias:true,premultipliedAlpha:true});
