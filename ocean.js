@@ -112,36 +112,79 @@
       c.fillRect(x,y,width*lift,.54+1.08*k);
     }
   }
-  function paint(){if(!root.hidden)drawSurface(clock)}
+  const surface=root.querySelector('.surface');
+  const column=root.querySelector('.ocean');
+  const deep=root.querySelector('#deep');
+  const ocean=typeof makeDive==='function'?makeDive(deep):null;
+  if(!ocean)root.dataset.fallback='';
+  const overlay=root.querySelector('#reveal');
+  const entry=root.querySelector('#entry');
+  const tide=document.getElementById('tide');
+  let firstScreen=0,sectionHeight=0,viewport=0,pan=0;
+  function options(show){
+    if(entry.hidden===!show)return;
+    entry.hidden=!show;
+    overlay.setAttribute('aria-expanded',String(show));
+    overlay.setAttribute('aria-label',show?'收起机器人选项':'展开机器人连接和预览选项');
+  }
+  overlay.onclick=()=>options(entry.hidden);
+  window.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!root.hidden&&!tide.open&&!entry.hidden){
+      options(false);overlay.focus({preventScroll:true});
+    }
+  });
+  root.querySelector('#back').onclick=()=>{
+    options(false);
+    window.scrollTo({top:0,behavior:paused||reduced.matches?'instant':'smooth'});
+    overlay.focus({preventScroll:true});
+  };
+  function paint(force=false){
+    if(root.hidden||!firstScreen||tide.open)return;
+    const y=max(0,window.scrollY);
+    if(force||(!paused&&y<firstScreen))drawSurface(clock);
+    const below=y>firstScreen*.55;
+    if(below)options(false);
+    if(root.dataset.sea!==String(below))root.dataset.sea=String(below);
+    if(ocean&&y+viewport>firstScreen+.01){
+      ocean.draw(clock,night,min(max(0,y-firstScreen),max(0,sectionHeight-viewport)));
+    }
+  }
   function resize(){
     if(root.hidden)return;
     const rect=water.getBoundingClientRect();
     width=rect.width;height=rect.height;
-    const scale=min(window.devicePixelRatio||1,2,2400/width);
+    const scale=min(window.devicePixelRatio||1,2,2400/max(1,width));
     water.width=round(width*scale);water.height=round(height*scale);
     context?.setTransform(scale,0,0,scale,0,0);
-    paint();
+    firstScreen=surface.getBoundingClientRect().height;
+    sectionHeight=column.offsetHeight;viewport=deep.clientHeight;
+    ocean?.resize(sectionHeight);paint(true);
   }
   function tick(time){
-    if(paused||document.hidden||root.hidden){frame=0;return}
+    if(paused||document.hidden||root.hidden||tide.open){frame=0;return}
     if(!previous)previous=time;
     const elapsed=time-previous;
-    if(elapsed>=42){clock+=min(90,elapsed)/1000;previous=time;paint()}
+    if(elapsed>=42){clock+=min(90,elapsed)/1000;previous=time;if(!pan)paint()}
     frame=requestAnimationFrame(tick);
   }
   function play(){
     cancelAnimationFrame(frame);frame=0;previous=0;
-    if(!paused&&!document.hidden&&!root.hidden&&context)frame=requestAnimationFrame(tick);
+    if(!paused&&!document.hidden&&!root.hidden&&(context||ocean)&&!tide.open)frame=requestAnimationFrame(tick);
   }
-  window.addEventListener('changeview',()=>{sync();resize();play()});
+  window.addEventListener('scroll',()=>{
+    if(root.hidden||tide.open||pan)return;
+    pan=requestAnimationFrame(()=>{pan=0;paint()});
+  },{passive:true});
+  window.addEventListener('changeview',()=>{options(false);sync();resize();play()});
+  tide.addEventListener('close',()=>{resize();play()});
   theme.onclick=()=>{night=!night;sync();write('sky',root.dataset.theme);paint(true)};
   button.onclick=()=>{paused=!paused;write('ocean',paused?'still':'moving');sync();play()};
   reduced.addEventListener?.('change',e=>{paused=e.matches||read('ocean')==='still';sync();play()});
   dark.addEventListener?.('change',e=>{if(!read('sky')){night=e.matches;sync();paint(true)}});
   document.addEventListener('visibilitychange',play);
   window.addEventListener('resize',resize);
-  window.addEventListener('pageshow',()=>paint(true));
-  if(!context)button.hidden=true;
+  window.addEventListener('pageshow',()=>{resize();play()});
+  if(!context&&!ocean)button.hidden=true;
   sync();resize();play();
-  document.querySelector('.actions').hidden=false;
+  root.querySelector('.actions').hidden=false;
 })();
