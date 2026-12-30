@@ -1,21 +1,36 @@
 <!doctype html>
-<html lang="zh-CN" data-theme="day">
+<html lang="zh-CN">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <title>Actantcho · 即将上线</title>
-  <meta name="description" content="Actantcho 即将上线。Coming soon.">
-  <meta name="theme-color" content="#ecf3fd">
-  <meta name="color-scheme" content="light dark">
-  <meta property="og:title" content="Actantcho">
-  <meta property="og:description" content="即将上线 · Coming soon">
-  <meta property="og:type" content="website">
-  <link rel="icon" type="image/svg+xml" href="./mark.svg?v=2">
-  <link rel="stylesheet" href="./site.css?v=2">
-  <script defer src="./dive.js?v=2"></script>
-  <script defer src="./ocean.js?v=2"></script>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+ <meta name="theme-color" content="#d6e6fb">
+ <meta name="description" content="Actantcho · Coming soon. 用 USB 连接桌面机器人，预览动作，设置声音、灯光和 Wi-Fi。">
+ <meta name="referrer" content="no-referrer">
+ <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data:; media-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
+ <title>Actantcho · Coming soon</title>
+ <link rel="icon" href="./mark.svg">
+ <link rel="stylesheet" href="./style.css?v=3">
+ <link rel="stylesheet" href="./site.css?v=3">
+ <script defer src="./ocean.js?v=3"></script>
+ <script type="module" src="./app.js?v=3"></script>
 </head>
 <body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-usb" viewBox="0 0 24 24"><path d="M12 17V3m-3 3 3-3 3 3M6 9v2c0 4 6 2.5 6 6m6-9v3c0 4-6 2.5-6 6"/><circle cx="12" cy="19" r="2"/><circle cx="6" cy="8" r="1.4"/><path d="M16.6 5.4h2.8v2.8h-2.8Z"/></symbol>
+ <symbol id="i-spin" viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 6m-2-6V5m0 6h6"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5.5Q7 4 8.5 5L19 11q1.5 1 0 2L8.5 19Q7 20 7 18.5Z"/></symbol>
+ <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" fill="currentColor" rx="2"/></symbol>
+ <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+ <symbol id="i-move" viewBox="0 0 24 24"><path d="M4 7q8-7 16 0m-4 1 4-1-1-4M20 17q-8 7-16 0m4-1-4 1 1 4"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3ZM16 8q4 4 0 8m3-11q6 7 0 14"/></symbol>
+ <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8q10-9 20 0M5.5 12q6.5-6 13 0M9 16q3-3 6 0"/><circle cx="12" cy="19" r="1" fill="currentColor"/></symbol>
+ <symbol id="i-cube" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7Zm0 10v10m-9-15 9 5 9-5"/></symbol>
+ <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="i-away" viewBox="0 0 24 24"><path d="M7 17 18 6M7 6h11v11"/></symbol>
+ <symbol id="i-spark" viewBox="0 0 24 24"><path d="m5 15 1-4 1 4 4 1-4 1-1 4-1-4-4-1ZM14 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2Z"/></symbol>
+</svg>
+<div id="landing" data-theme="day">
   <header>
     <div class="actions" hidden>
       <button type="button" id="theme" aria-label="切换到夜景" title="切换到夜景">
@@ -40,38 +55,137 @@
         <h1 lang="en" id="title">Actantcho</h1>
         <p><span>即将上线</span><i aria-hidden="true"></i><span lang="en">Coming soon</span></p>
       </div>
-      <button class="journey" id="dive" type="button" aria-label="下潜，探索海洋" title="下潜" hidden>
-        <svg viewBox="0 0 28 36" aria-hidden="true"><path d="M14 3v28m-8-8 8 8 8-8"/></svg>
-      </button>
-    </section>
-    <section class="ocean" aria-label="海面之下" hidden>
-      <canvas id="deep" role="img" aria-label="从波光下的鱼群与座头鲸，经过滑翔的蝠鲼，穿过发光水母，抵达珊瑚环绕的海床。"></canvas>
-      <div class="gauge" aria-hidden="true"><span></span><b>0</b> m</div>
-      <button id="pearl" aria-label="触碰海底的珍珠" type="button" aria-haspopup="dialog" aria-controls="tide" hidden></button>
-      <button class="journey" type="button" id="back" hidden>
-        <svg viewBox="0 0 28 36" aria-hidden="true"><path d="M14 33V5m-8 8 8-8 8 8"/></svg>
-        <span>回到海面</span>
-      </button>
+      <div class="dock">
+        <button id="connect" type="button" aria-describedby="connectHint"><svg><use href="#i-usb"/></svg><span>连接机器人</span></button>
+        <button id="explore" type="button">预览控制台<svg><use href="#i-right"/></svg></button>
+      </div>
+      <div id="connectHint" role="status"></div>
+      <noscript>请启用 JavaScript 连接机器人。</noscript>
     </section>
   </main>
-  <dialog id="tide" aria-labelledby="tide-title">
-    <button id="dismiss" type="button" aria-label="关闭">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
-    </button>
-    <div class="pearl-light" aria-hidden="true"></div>
-    <h2 id="tide-title">潮汐暗号</h2>
-    <form id="tide-form" autocomplete="off" novalidate>
-      <label for="digits">输入四位数字，打开这颗珍珠</label>
-      <input id="digits" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" autocapitalize="off"
-             spellcheck="false" enterkeyhint="done" placeholder="····" aria-describedby="feedback" required>
-      <div id="feedback" role="status"></div>
-      <button class="answer" type="submit">解锁</button>
-    </form>
-    <article id="letter" tabindex="-1" hidden>
-      <div>你游到了两百米深的地方，<br>终于听见了我藏起来的那句话。</div>
-      <div>今天辛苦了。<br>等你上岸，我们一起去看海吧。</div>
-      <button id="finish" class="answer" type="button">收起信笺</button>
-    </article>
-  </dialog>
+</div>
+<div id="desk" hidden>
+<header>
+ <div class="frame topline">
+  <button type="button" id="home" class="brand" aria-label="返回海面并断开设备" title="返回海面并断开设备"><svg><use href="#i-right"/></svg>Actantcho</button>
+  <div class="linkbar">
+   <span id="usbState"><i class="dot"></i><span id="usbLabel">预览模式</span></span>
+   <button id="stopDevice" hidden><svg><use href="#i-stop"/></svg>停止</button>
+   <button class="primary" id="usb"><svg><use href="#i-usb"/></svg><span>连接 USB</span></button>
+  </div>
+ </div>
+</header>
+<main class="frame">
+ <div class="headline">
+  <div><div class="eyebrow">DESKTOP COMPANION</div><h1 id="deviceTitle" tabindex="-1">ElectronBot <span>AI</span></h1></div>
+  <button id="details" class="bare"><svg><use href="#i-usb"/></svg><span id="detailText">设备信息</span><svg class="small"><use href="#i-right"/></svg></button>
+ </div>
+ <div class="layout">
+  <div class="display">
+   <section class="stage" aria-label="桌面机器人模型">
+    <div class="sun"></div><canvas id="sea" aria-hidden="true"></canvas>
+    <canvas id="robot" tabindex="0" aria-label="四关节预览，拖动或用左右方向键转动视角"></canvas>
+    <svg id="alt" viewBox="0 0 300 300" role="img" aria-label="平面关节预览" hidden>
+      <defs><linearGradient id="shell" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#f5f7fc"/><stop offset="1" stop-color="#8ba1ba"/></linearGradient></defs>
+      <ellipse cx="150" cy="253" rx="84" ry="13" fill="#092f5b42"/>
+      <rect x="92" y="229" width="116" height="23" rx="11" fill="url(#shell)"/>
+      <path d="M100 240h100" stroke="#345669" stroke-width="3"/>
+      <g fill="url(#shell)" stroke="#8b9db5" stroke-width="1">
+       <rect x="108" y="144" width="84" height="90" rx="37"/>
+       <g class="wingL"><rect x="188" y="162" width="24" height="61" rx="13" transform="rotate(-10 187 160)"/></g>
+       <g class="wingR"><rect x="86" y="162" width="24" height="61" rx="13" transform="rotate(10 110 160)"/></g>
+      </g>
+      <circle cx="150" cy="188" r="6" fill="#138da2"/>
+      <g class="face">
+       <path d="M123 65v-24" stroke="#8d9ba7" stroke-width="4"/><circle cx="123" cy="38" r="7" fill="#fd8552"/>
+       <rect x="73" y="94" width="154" height="38" rx="15" fill="#fc8e5b"/>
+       <rect x="84" y="57" width="132" height="105" rx="37" fill="url(#shell)" stroke="#829fb8"/>
+       <rect x="95" y="72" width="110" height="77" rx="30" fill="#152942"/>
+       <rect x="121" y="95" width="10" height="22" rx="5" fill="#88f6ed"/><rect x="169" y="95" width="10" height="22" rx="5" fill="#88f6ed"/>
+       <path d="M142 121q8 9 16 0" stroke="#88f6ed" stroke-width="3" fill="none"/>
+      </g>
+    </svg>
+    <span class="pill"><svg><use href="#i-cube"/></svg><span id="previewMode">3D 预览</span></span>
+    <button class="icon glass" id="view" title="重置视角" aria-label="重置视角"><svg><use href="#i-spin"/></svg></button>
+    <div id="drag">拖动旋转视角</div>
+    <div class="caption" id="previewCaption" role="status" hidden></div>
+   </section>
+   <div id="readback" hidden>
+    <span><i class="dot"></i>设备指令</span>
+    <span>抬头 <b id="deviceHead">0°</b></span><span>转身 <b id="deviceBody">0°</b></span>
+    <span id="actState">待机</span>
+   </div>
+   <section class="card timeline">
+    <div class="line"><h2>动作序列 <span id="count">0 / 8</span></h2><button class="bare tiny" id="clear">清空</button></div>
+    <div id="steps"></div>
+    <div class="line">
+      <button class="bare tiny" id="save"><span>保存到浏览器</span></button>
+      <span id="saveLabel" role="status"></span>
+      <button id="playSequence" class="pale"><svg><use href="#i-play"/></svg><span>预览序列</span></button>
+    </div>
+   </section>
+  </div>
+  <section class="card control">
+   <nav role="tablist" aria-label="配置类别">
+    <button id="tab-pose" data-panel="pose" role="tab" aria-controls="pose" aria-selected="true"><svg><use href="#i-move"/></svg>动作</button>
+    <button id="tab-voice" data-panel="voice" role="tab" aria-controls="voice" aria-selected="false"><svg><use href="#i-sound"/></svg>声光</button>
+    <button id="tab-network" data-panel="network" role="tab" aria-controls="network" aria-selected="false"><svg><use href="#i-wifi"/></svg>联网</button>
+   </nav>
+   <div id="pose" class="panel" role="tabpanel" aria-labelledby="tab-pose">
+    <div class="line"><h2>常用动作</h2><label id="syncLine" class="toggle" title="开启后，拖动抬头和转身滑杆会直接驱动机器人"><input id="live" type="checkbox" role="switch" disabled><i></i>实时同步</label></div>
+    <div class="presets" id="presets"></div>
+    <div class="line"><h2>关节微调</h2><button id="neutral" class="bare tiny"><svg><use href="#i-spin"/></svg>回中</button></div>
+    <div id="joints"></div>
+    <div class="line speed"><label for="pace">动作速度</label><select id="pace"><option value="1600">轻缓</option><option value="1050" selected>自然</option><option value="700">轻快</option></select></div>
+    <div class="pair"><button class="pale" id="add"><svg><use href="#i-plus"/></svg>加入序列</button><button class="primary" id="play"><svg><use href="#i-play"/></svg><span>预览动作</span></button></div>
+    <div class="hardware"><div id="motionInfo" class="muted"></div>
+     <div class="pair" id="motionActions" hidden><button class="border" id="sendPose">执行动作</button><button class="primary" id="sendSequence">执行序列</button></div>
+    </div>
+   </div>
+   <div id="voice" class="panel" role="tabpanel" aria-labelledby="tab-voice" hidden>
+    <div class="line"><h2>音量</h2><span class="tag" id="soundMode">本机预览</span></div>
+    <div class="volbox"><svg><use href="#i-sound"/></svg><strong id="percent">30%</strong><div id="volumeRow"></div><div class="line smalltext"><span>静音</span><span>最大</span></div></div>
+    <div class="line labelrow"><label for="clip">示例语音</label><select id="clip">
+     <option value="0">你好呀，我在这里。</option><option value="1">我听着呢。</option><option value="2">走吧，一起去看海。</option><option value="3">今天也辛苦啦。</option><option value="4">海底的暗号</option><option value="random">随机一句问候</option>
+    </select></div>
+    <div class="pair"><button class="pale" id="mute">静音</button><button id="testSound" class="primary"><svg><use href="#i-play"/></svg><span>本机试听</span></button></div>
+    <div class="explain">
+     <div class="line"><h2>指示灯</h2><span id="colorName" class="muted">海蓝</span></div>
+     <div class="colors" id="lamps" aria-label="指示灯颜色">
+      <button data-lamp="0" aria-label="关灯" title="关灯"><svg><use href="#i-x"/></svg></button>
+      <button data-lamp="1" aria-label="海蓝" title="海蓝"></button>
+      <button data-lamp="2" aria-label="日落" title="日落"></button>
+      <button data-lamp="3" aria-label="薄荷" title="薄荷"></button>
+      <button data-lamp="4" aria-label="暮紫" title="暮紫"></button>
+     </div>
+     <p id="deviceProfile" class="muted"></p>
+     <button id="saveProfile" class="border full" disabled>保存为开机设置</button>
+    </div>
+   </div>
+   <div id="network" class="panel" role="tabpanel" aria-labelledby="tab-network" hidden>
+    <div class="line"><h2>Wi-Fi 设置</h2><span class="tag" id="wifiState">等待连接</span></div>
+    <p id="wifiSummary" role="status"></p>
+    <div class="wifi-row line"><label for="networks">附近的网络</label><button class="bare" id="scan"><svg><use href="#i-wifi"/></svg><span>扫描网络</span></button></div>
+    <select id="networks" disabled><option value="">手动输入网络名</option></select>
+    <label class="field" for="ssid">网络名称<input id="ssid" type="text" maxlength="32" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="off" placeholder="2.4 GHz Wi-Fi"></label>
+    <label class="field" for="password">密码<input id="password" type="password" maxlength="63" spellcheck="false" autocapitalize="off" autocorrect="off" autocomplete="new-password" placeholder="输入 Wi-Fi 密码"></label>
+    <label class="check" id="openRow"><input type="checkbox" id="openWifi">这是无密码的开放网络</label>
+    <label class="check"><input type="checkbox" id="remember">让机器人记住这个网络，开机自动连接</label>
+    <div class="pair wifi-buttons"><button class="pale" id="off">关闭 Wi-Fi</button><button class="primary" id="join">连接网络</button></div>
+    <div class="line" id="savedNetwork" hidden><button class="bare" id="rejoin">连接已保存网络</button><button class="bare" id="forget">忘记网络</button></div>
+    <p class="muted">密码通过 USB 直接交给机器人。网页不会上传或保存密码。勾选记住后，设备会在连接成功时将凭据保存在本机闪存中。</p>
+   </div>
+  </section>
+ </div>
+ <div class="foot"><span id="deviceMsg">Actantcho · USB</span><span id="tip">模型用于动作预览</span></div>
+</main>
+</div>
+<div id="toast" role="status" hidden></div>
+<dialog id="modal" aria-labelledby="modalTitle">
+ <button class="icon" id="close" aria-label="关闭"><svg><use href="#i-x"/></svg></button>
+ <h2 id="modalTitle">设备信息</h2>
+ <div id="modalBody"></div>
+ <div id="modalActions" class="pair"></div>
+</dialog>
 </body>
 </html>

@@ -1,7 +1,7 @@
 /* A small procedural seascape. Everything is drawn locally. */
 (() => {
   'use strict';
-  const root = document.documentElement;
+  const root = document.querySelector('#landing');
   const button = document.querySelector('#motion');
   const theme = document.querySelector('#theme');
   const water = document.querySelector('#water');
@@ -21,7 +21,7 @@
   function sync() {
     root.dataset.theme = night ? 'night' : 'day';
     root.dataset.paused = String(paused);
-    document.querySelector('meta[name=theme-color]').content = night ? '#071835' : '#d6e6fb';
+    if(!root.hidden)document.querySelector('meta[name=theme-color]').content = night ? '#071835' : '#d6e6fb';
     label(theme,night?'切换到日景':'切换到夜景');
     label(button,paused?'播放海洋动画':'暂停海洋动画');
   }
@@ -112,120 +112,28 @@
       c.fillRect(x,y,width*lift,.54+1.08*k);
     }
   }
-  // Both canvases use the same clock. Scrolling moves the viewpoint even in still mode.
-  const column = document.querySelector('.ocean');
-  const dive = document.querySelector('#dive');
-  const back = document.querySelector('#back');
-  const meter = document.querySelector('.gauge');
-  const reading = meter.querySelector('b');
-  const ocean = typeof makeDive === 'function' ? makeDive(document.querySelector('#deep')) : null;
-  const clamp = v => min(1,max(0,v));
-  let firstScreen=0, range=0, scrollFrame=0, sectionHeight=0, atSea=false, depth=-1;
-  function paint(force=false) {
-    const y=max(0,window.scrollY);
-    if (force || (!paused && (!ocean || y<firstScreen))) drawSurface(clock);
-    if (!ocean) return;
-    const inside = y>firstScreen*.55;
-    if (inside!==atSea || force) {
-      atSea=inside;
-      root.dataset.sea=String(inside);
-    }
-    const m=round(200*pow(clamp((y/firstScreen-.62)/(range/firstScreen-.62)),1.55));
-    if (depth!==m || force) {
-      reading.textContent=String(m);
-      depth=m;
-    }
-    meter.style.opacity=clamp((y/firstScreen-.58)*3.8);
-    if (y+window.innerHeight>firstScreen-1) {
-      const offset=min(max(0,y-firstScreen),sectionHeight-window.innerHeight);
-      ocean.draw(clock,night,max(0,offset));
-    }
-  }
-  function resize() {
+  function paint(){if(!root.hidden)drawSurface(clock)}
+  function resize(){
+    if(root.hidden)return;
     const rect=water.getBoundingClientRect();
     width=rect.width;height=rect.height;
     const scale=min(window.devicePixelRatio||1,2,2400/width);
     water.width=round(width*scale);water.height=round(height*scale);
     context?.setTransform(scale,0,0,scale,0,0);
-    firstScreen=document.querySelector('.surface').offsetHeight;
-    sectionHeight=column.offsetHeight;
-    range=max(firstScreen,document.documentElement.scrollHeight-window.innerHeight);
-    ocean?.resize(sectionHeight);
-    paint(true);
+    paint();
   }
-  function tick(time) {
-    if(paused||document.hidden){frame=0;return}
+  function tick(time){
+    if(paused||document.hidden||root.hidden){frame=0;return}
     if(!previous)previous=time;
     const elapsed=time-previous;
-    if(elapsed>=41){
-      clock+=min(90,elapsed)/1000;
-      previous=time;
-      if(!scrollFrame)paint();
-    }
+    if(elapsed>=42){clock+=min(90,elapsed)/1000;previous=time;paint()}
     frame=requestAnimationFrame(tick);
   }
-  function play() {
+  function play(){
     cancelAnimationFrame(frame);frame=0;previous=0;
-    if(!paused&&!document.hidden&&context&&!dialog.open)frame=requestAnimationFrame(tick);
+    if(!paused&&!document.hidden&&!root.hidden&&context)frame=requestAnimationFrame(tick);
   }
-  function navigate(top) {
-    window.scrollTo({top,behavior:(paused||reduced.matches)?'instant':'smooth'});
-  }
-  if (ocean) {
-    root.dataset.ready='';
-    column.hidden=dive.hidden=back.hidden=false;
-    dive.onclick=()=>navigate(firstScreen);
-    back.onclick=()=>navigate(0);
-    window.addEventListener('scroll',()=>{
-      if(!scrollFrame)scrollFrame=requestAnimationFrame(()=>{
-        scrollFrame=0;paint();
-      });
-    },{passive:true});
-  }
-  // This is an openly readable sample letter. No personal content or real passwords live here.
-  const pearl=document.querySelector('#pearl');
-  const dialog=document.querySelector('#tide');
-  const form=document.querySelector('#tide-form');
-  const digits=document.querySelector('#digits');
-  const feedback=document.querySelector('#feedback');
-  const letter=document.querySelector('#letter');
-  const caption=document.querySelector('#tide-title');
-  function clearFeedback(){
-    digits.removeAttribute('aria-invalid');
-    feedback.textContent='';
-  }
-  if(ocean && typeof dialog.showModal==='function'){
-    pearl.hidden=false;
-    pearl.onclick=()=>{
-      form.reset();clearFeedback();form.hidden=false;letter.hidden=true;
-      caption.textContent='潮汐暗号';dialog.showModal();
-      cancelAnimationFrame(frame);frame=0;
-      digits.focus({preventScroll:true});
-    };
-    digits.oninput=()=>{
-      if(digits.value)digits.value=digits.value.normalize('NFKC').replace(/[^0-9]/g,'').slice(0,4);
-      clearFeedback();
-    };
-    form.onsubmit=event=>{
-      event.preventDefault();
-      if(digits.value!=='0200'){
-        digits.setAttribute('aria-invalid','true');
-        feedback.textContent=digits.value.length===4?'暗号不对，再试一次吧。':'请输入四位数字。';
-        digits.focus();digits.select();return;
-      }
-      digits.value='';form.hidden=true;letter.hidden=false;
-      caption.textContent='给潜到这里的你';
-      letter.focus({preventScroll:true});
-    };
-    document.querySelector('#dismiss').onclick=document.querySelector('#finish').onclick=()=>dialog.close();
-    dialog.addEventListener('click',e=>{
-      if(e.target!==dialog)return;
-      const rect=dialog.getBoundingClientRect();
-      if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
-    });
-    dialog.onclose=()=>{digits.value='';clearFeedback();pearl.focus({preventScroll:true});play()};
-  }
-
+  window.addEventListener('changeview',()=>{sync();resize();play()});
   theme.onclick=()=>{night=!night;sync();write('sky',root.dataset.theme);paint(true)};
   button.onclick=()=>{paused=!paused;write('ocean',paused?'still':'moving');sync();play()};
   reduced.addEventListener?.('change',e=>{paused=e.matches||read('ocean')==='still';sync();play()});
