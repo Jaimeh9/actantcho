@@ -20,22 +20,28 @@ html:has(#tide[open]){overflow:hidden}
 #tide #relock,#tide .under{color:#b9d7e9;min-height:35px;font-size:13px;padding:0 4px;border-radius:7px}
 #tide #relock:hover,#tide .under:hover,#tide a:hover{color:white;text-decoration:underline;text-underline-offset:4px}
 #tide .tidebody{padding:0 clamp(18px,5.5vw,32px) 22px}
-#tide .pearl-mark{width:38px;aspect-ratio:1;display:grid;place-items:center;position:relative;isolation:isolate;margin:0 auto 24px}
+#tide .pearl-mark{width:30px;aspect-ratio:1;display:grid;place-items:center;position:relative;isolation:isolate;margin:0 auto 26px}
 #tide .pearl-mark:before,#tide .pearl-mark:after{content:"";position:absolute;height:100%;width:100%;border-radius:50%;box-shadow:0 0 28px 5px #ffce7740,inset -1px -2px 7px #ffc174ab;background:radial-gradient(circle at 39% 30%,#fff 3%,#fffde9 24%,#ffe1a9 77%,#ffa76f)}
 #tide .pearl-mark:after{width:215%;height:29%;top:101%;background:#a2e2f752;box-shadow:0 0 9px #aae6ff8c;filter:blur(5px)}
 #tide .pearl-mark i{position:absolute;width:156%;height:49%;top:88%;border:1px solid #aeedff69;border-radius:50%;box-shadow:0 0 0 7px #83dcff0b,0 0 0 13px #a3e6ff08}
 #tide #kind{margin:0 auto 9px;font-size:10px;line-height:1.6;letter-spacing:.22em;font-weight:500;color:#a2c7df;padding-left:.22em}
 #tide #tideTitle{font-size:clamp(21px,5.8vw,25px);line-height:1.42;letter-spacing:.08em;font-weight:500;padding:0;margin:0 auto 23px;outline:0;overflow-wrap:anywhere}
-#tide .secret{display:flex;align-items:center;gap:4px;background:#09203a94;box-shadow:inset 0 0 0 1px #b3dfff42;border-radius:17px;padding:6px}
-#tide .secret:focus-within{box-shadow:inset 0 0 0 1px #a2dcfe94,0 0 0 3px #a5def60a}
-#tide #digits{border:none;outline:0;background:none;min-width:0;padding:0 5px 0 11px;width:100%;line-height:1.7;color:white;font-size:16px;letter-spacing:.06em}
-#tide input::placeholder,#tide textarea::placeholder{font-weight:400;color:#8eaac0;letter-spacing:.02em}
-#tide .act,#tide #unlock{border-radius:12px;background:#e6f4ff;color:#0f3851;min-height:40px;padding:0 18px;font-size:14px;font-weight:550;letter-spacing:.04em}
-#tide #unlock:hover,#tide .act:hover{background:#fff4dc}
+#tide:not(.opened) .tidebody{padding-bottom:34px}
+#tide:not(.opened) #tideTitle{font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;font-size:clamp(18px,5.65vw,23px);font-weight:400;letter-spacing:.024em;line-height:1.32;white-space:nowrap;margin:0 auto 25px}
+#tide .secret{display:flex;align-items:center;gap:5px;background:#04172b57;box-shadow:inset 0 0 0 1px #b3dfff42;border-radius:100px;padding:5px;transition:box-shadow .2s}
+#tide .secret:focus-within{box-shadow:inset 0 0 0 1px #b2ddf690,0 0 0 3px #a5def609}
+#tide #digits{border:none;outline:0;background:none;min-width:0;padding:0 4px 0 16px;flex:1;width:100%;line-height:1.7;color:white;font-size:16px;letter-spacing:.045em}
+#tide #digits::placeholder{color:#b0cadd;font-weight:400;letter-spacing:.045em}
+#tide #unlock{flex:0 0 42px;padding:0;border-radius:50%;min-height:42px;background:#dfedfa;color:#102e49}
+#tide #unlock svg{height:21px;width:21px;stroke-width:1.65}
+#tide #unlock:hover{background:#fff4dc}
+#tide #unlock:disabled{opacity:.67;cursor:progress}
+#tide #answer{margin-bottom:-10px}
+#tide textarea::placeholder{font-weight:400;color:#8eaac0;letter-spacing:.02em}
+#tide .act{border-radius:12px;background:#e6f4ff;color:#0f3851;min-height:40px;padding:0 18px;font-size:14px;font-weight:550;letter-spacing:.04em}
+#tide .act:hover{background:#fff4dc}
 #tide .notice{color:#ffe1a6;line-height:1.6;font-size:13px;margin:9px auto}
 #tide .notice:empty{display:none}
-#tide .privatepack{margin:12px auto -5px}
-#tide .privatepack button{font-size:12px;color:#adc8dd}
 #tide.opened .pearl-mark{display:none}
 #tide.opened #kind{font-size:12px;letter-spacing:.17em;color:#9ac7df}
 #tide.opened #tideTitle{margin-bottom:18px}
@@ -47,7 +53,6 @@ html:has(#tide[open]){overflow:hidden}
 #tide .savefile{display:inline-block;max-width:100%;font-size:12px;text-decoration:none;color:var(--secondary);overflow-wrap:anywhere;padding:6px}
 #tide .op{padding:0 13px;color:#d9f0ff;background:#bbdfff12;box-shadow:inset 0 0 0 1px var(--border);font-size:13px;border-radius:12px}
 #tide #listenRow{margin:6px auto 3px}
-#tide #keepFile{display:block;margin:auto}
 #tide #writeBack{margin:10px auto 7px;min-height:43px;padding:0 23px;border-radius:24px}
 #tide #responses{text-align:left;border-top:1px solid var(--border);margin-top:24px;padding-top:20px}
 #tide h3{font-size:15px;letter-spacing:.04em;font-weight:500;outline:none}
@@ -67,6 +72,6 @@ html:has(#tide[open]){overflow:hidden}
 #tide #sharePanel #endShare{margin-right:auto;padding:0}
 #tide #discard div{display:flex;align-items:center;justify-content:center;margin:20px auto;gap:24px}
 @media(max-width:370px){#tide .tidebody{padding:0 16px 18px}#tide .reply-tools{gap:5px}#tide .act{padding:0 13px}#tide #digits{font-size:16px}}
-@media(max-height:480px){#tide .pearl-mark{display:none}#tide #tideTitle{margin-bottom:15px}#tide .tidebar{height:45px}#tide.opened #kind{margin-top:-9px}}
+@media(max-height:480px){#tide .pearl-mark{display:none}#tide:not(.opened) #tideTitle{margin-bottom:18px}#tide:not(.opened) .tidebody{padding-bottom:24px}#tide #tideTitle{margin-bottom:15px}#tide .tidebar{height:45px}#tide.opened #kind{margin-top:-9px}}
 @media(prefers-reduced-motion:no-preference){#tide[open]{animation:tideOpen .32s ease-out}#tide #gift:not([hidden]){animation:tideOpen .32s ease-out}}
 @keyframes tideOpen{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:none}}

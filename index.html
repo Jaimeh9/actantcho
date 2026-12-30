@@ -11,10 +11,10 @@
  <link rel="icon" href="./mark.svg">
  <link rel="stylesheet" href="./style.css?v=3">
  <link rel="stylesheet" href="./site.css?v=5">
- <link rel="stylesheet" href="./pearl.css?v=5">
+ <link rel="stylesheet" href="./pearl.css?v=6">
  <script defer src="./dive.js?v=5"></script>
  <script defer src="./ocean.js?v=5"></script>
- <script type="module" src="./pearl.js?v=5"></script>
+ <script type="module" src="./pearl.js?v=6"></script>
  <script type="module" src="./app.js?v=4"></script>
  <link rel="modulepreload" href="./usb.js?v=3" fetchpriority="high">
  <link rel="modulepreload" href="./lib/three.core.min.js" fetchpriority="low">
@@ -84,30 +84,26 @@
 </div>
 <dialog id="tide" aria-labelledby="tideTitle">
   <div class="tidebar">
-    <button type="button" id="relock" hidden>换个暗号</button>
-    <button type="button" id="dismiss" aria-label="关闭珍珠"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+    <button type="button" id="relock" lang="en" hidden>Change code</button>
+    <button type="button" id="dismiss" lang="en" aria-label="Close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
   </div>
   <div class="tidebody">
     <div class="pearl-mark" aria-hidden="true"><i></i></div>
-    <p id="kind" lang="en">A SECRET FROM THE SEA</p>
-    <h2 id="tideTitle" tabindex="-1">海底的暗号</h2>
-    <form id="gate" autocomplete="off" novalidate>
+    <p id="kind" hidden></p>
+    <h2 id="tideTitle" lang="en" tabindex="-1">Message from the sea</h2>
+    <form id="gate" lang="en" autocomplete="off" novalidate>
       <div class="secret">
-        <input id="digits" type="text" placeholder="输入数字或单词" aria-label="海底暗号，可用数字或单词" maxlength="128" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" aria-describedby="answer" required>
-        <button type="submit" id="unlock">解锁</button>
+        <input id="digits" type="text" placeholder="Code" aria-label="Code" maxlength="128" autocapitalize="off" autocorrect="off" enterkeyhint="go" spellcheck="false" autocomplete="off" aria-describedby="answer" required>
+        <button type="submit" id="unlock" aria-label="Open message">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg>
+        </button>
       </div>
       <p class="notice" id="answer" role="status"></p>
-      <div class="privatepack">
-        <button type="button" id="useFile" class="under">打开本地珍珠文件</button>
-        <input type="file" id="pearlFile" accept=".pearl,.json,.js" hidden>
-        <button type="button" id="usePublic" class="under" hidden>返回海底珍珠</button>
-      </div>
     </form>
     <div id="gift" hidden>
       <div id="material"></div>
       <p id="letter"></p>
       <div id="listenRow" hidden><button id="readAloud" type="button" class="op"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>本机朗读</span></button><p id="voiceInfo" class="notice" role="status"></p></div>
-      <button type="button" id="keepFile" class="under" hidden>保存这封回信文件</button>
       <button type="button" id="writeBack" class="act">写回信</button>
       <section id="responses" aria-labelledby="mailTitle" hidden>
         <h3 id="mailTitle">我的回信</h3>
@@ -127,7 +123,6 @@
           <input type="text" id="mailLink" readonly autocomplete="off" aria-label="带暗号的回信链接" spellcheck="false">
           <div class="reply-tools">
             <button type="button" class="under" id="endShare">收起</button>
-            <button type="button" class="op" id="downloadMail">存为文件</button>
             <button type="button" class="op" id="nativeShare" hidden>分享</button>
             <button type="button" class="act" id="copyLink">复制链接</button>
           </div>
@@ -224,7 +219,7 @@
     <div class="line"><h2>音量</h2><span class="tag" id="soundMode">本机预览</span></div>
     <div class="volbox"><svg><use href="#i-sound"/></svg><strong id="percent">30%</strong><div id="volumeRow"></div><div class="line smalltext"><span>静音</span><span>最大</span></div></div>
     <div class="line labelrow"><label for="clip">示例语音</label><select id="clip">
-     <option value="0">你好呀，我在这里。</option><option value="1">我听着呢。</option><option value="2">走吧，一起去看海。</option><option value="3">今天也辛苦啦。</option><option value="4">海底的暗号</option><option value="random">随机一句问候</option>
+     <option value="0">你好呀，我在这里。</option><option value="1">我听着呢。</option><option value="2">走吧，一起去看海。</option><option value="3">今天也辛苦啦。</option><option value="4" lang="en">Message from the sea</option><option value="random">随机一句问候</option>
     </select></div>
     <div class="pair"><button class="pale" id="mute">静音</button><button id="testSound" class="primary"><svg><use href="#i-play"/></svg><span>本机试听</span></button></div>
     <div class="explain">

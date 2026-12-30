@@ -1,16 +1,17 @@
-import {normalize,uid,validBundle,loadPack,parsePack,derive,sealText,readText,findCard,newCard,getFile,usableType,mediaKind,filename,download} from './kit.js?v=5';
+import {normalize,uid,validBundle,parsePack,derive,sealText,readText,findCard,newCard,getFile,usableType,mediaKind,filename,download} from './kit.js?v=5';
 const $=id=>document.getElementById(id);
 const tide=$('tide'),input=$('digits'),message=$('message'),gate=$('gate'),gift=$('gift'),media=$('material');
 const text=(id,s)=>$(id).textContent=s;
 const show=(id,v)=>$(id).hidden=!v;
 const focus=el=>el.focus({preventScroll:true});
-let epoch=0,current=null,localPack=null,mode='',busy=false,url='',speech=null,sharing=null,dirtyAction=null;
+let epoch=0,current=null,mailPack=null,busy=false,url='',speech=null,dirtyAction=null;
 let editing=null,saving=false,items=[],listing=0,shareId='';
-const baseTitle=()=>mode==='mail'?'有一封回信':mode==='local'?'文件里的暗号':'海底的暗号';
+const gateTitle=$('tideTitle').textContent;
 function setBusy(v){
   busy=v;input.readOnly=v;
-  for(const id of ['unlock','useFile','usePublic'])$(id).disabled=v;
-  text('unlock',v?'打开中':'解锁');
+  $('unlock').disabled=v;
+  $('unlock').setAttribute('aria-label',v?'Opening message':'Open message');
+  gate.setAttribute('aria-busy',String(v));
 }
 function stopVoice(){
   if(!speech)return;
@@ -25,7 +26,7 @@ function clearMedia(){
   if(url){URL.revokeObjectURL(url);url=''}
 }
 function endShare(){
-  shareId='';sharing=null;$('mailLink').value='';show('sharePanel',false);text('shareResult','');
+  shareId='';$('mailLink').value='';show('sharePanel',false);text('shareResult','');
 }
 function count(){text('replyCount',message.value.length+' / 2000')}
 function abandon(){
@@ -35,17 +36,17 @@ function abandon(){
 function lock(){
   epoch++;listing++;saving=false;message.readOnly=false;$("saveReply").disabled=false;
   current=null;items=[];dirtyAction=null;endShare();clearMedia();abandon();
-  text('tideTitle',baseTitle());text('kind',mode==='mail'?'A MESSAGE IN RETURN':mode==='local'?'A PEARL FROM YOU':'A SECRET FROM THE SEA');
+  $('tideTitle').lang='en';text('tideTitle',gateTitle);
+  show('kind',false);text('kind','');input.removeAttribute('aria-invalid');
   text('letter','');text('answer','');text('voiceInfo','');
   show('gift',false);show('gate',true);show('discard',false);show('relock',false);
-  show('responses',false);show('writeBack',true);show('usePublic',!!localPack);
-  show('useFile',!localPack);show('keepFile',false);
-  $('replyList').replaceChildren();$('pearlFile').value='';input.value='';
+  show('responses',false);show('writeBack',true);
+  $('replyList').replaceChildren();input.value='';
   setBusy(false);tide.scrollTop=0;tide.classList.remove('opened');
   if(tide.open)focus(input);
 }
 function closeNow(){
-  localPack=null;mode='';lock();if(tide.open)tide.close();
+  mailPack=null;lock();if(tide.open)tide.close();
 }
 function unsaved(){
   return message.value.trim()!==(editing?.body||'');
@@ -71,46 +72,33 @@ tide.addEventListener('click',e=>{
   const r=tide.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dismiss();
 });
-function enter(pack=null,source=''){
+function enter(pack=null){
   if(tide.open||$('landing').hidden)return;
-  localPack=pack;mode=source;lock();
+  mailPack=pack;lock();
   tide.showModal();focus(input);
 }
 $('pearl').onclick=()=>enter();
-$('usePublic').onclick=()=>{localPack=null;mode='';lock()};
-$('useFile').onclick=()=>$('pearlFile').click();
-$('pearlFile').onchange=async e=>{
-  const f=e.target.files[0],token=++epoch;
-  if(!f)return;
-  setBusy(true);
-  try{
-    const pack=await loadPack(f);
-    if(token!==epoch)return;
-    localPack=pack;mode='local';lock();
-  }catch(err){
-    if(token!==epoch)return;
-    text('answer',err.message==='size'?'文件过大，请选择较小的珍珠文件。':'请选择完整的 Actantcho 珍珠文件。');
-    setBusy(false);e.target.value='';
-  }
-};
 window.addEventListener('changeview',()=>{if($('landing').hidden&&tide.open)closeNow()});
 window.addEventListener('pagehide',()=>{if(tide.open)closeNow()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopVoice();media.querySelector('audio,video')?.pause()}});
-input.oninput=()=>{if(!busy)text('answer','')};
+input.oninput=()=>{if(!busy){text('answer','');input.removeAttribute('aria-invalid')}};
+function retry(note){
+  setBusy(false);input.setAttribute('aria-invalid','true');text('answer',note);focus(input);input.select();
+}
 gate.addEventListener('submit',async e=>{
   e.preventDefault();if(busy||!tide.open||current)return;
-  if(!normalize(input.value)){text('answer','先填一个暗号吧。');focus(input);return}
-  if(!window.crypto?.subtle){text('answer','请用支持加密功能的浏览器打开 HTTPS 网站。');return}
+  if(!normalize(input.value))return retry('Enter a code.');
+  if(!window.crypto?.subtle){text('answer','Open this page over HTTPS in a supported browser.');return}
   const token=++epoch,phrase=input.value;
   setBusy(true);text('answer','');
   try{
-    const pack=localPack||validBundle((await import('./library.js?v=5')).default);
+    const pack=mailPack||validBundle((await import('./library.js?v=5')).default);
     if(token!==epoch)return;
     const key=await derive(phrase,pack.salt);
     const found=await findCard(pack,key);
     if(token!==epoch)return;
     if(!found){
-      setBusy(false);text('answer','暗号不对，再试一次吧。');focus(input);input.select();return;
+      return retry('Incorrect code. Try again.');
     }
     const file=await getFile(found);
     if(token!==epoch)return;
@@ -120,7 +108,8 @@ gate.addEventListener('submit',async e=>{
   }catch(e){
     if(token!==epoch)return;
     if(current)lock();
-    text('answer',e.message==='word'?'请换一个较短的暗号。':localPack?'文件未能打开，请检查是否完整。':'内容暂时无法打开，请检查网络后重试。');
+    if(e.message==='word')return retry('Try a shorter code.');
+    text('answer',mailPack?'This link is incomplete.':'Could not open the message. Please try again.');
     setBusy(false);
   }
 });
@@ -128,12 +117,12 @@ function present(meta,file){
   setBusy(false);show('gate',false);show('gift',true);show('relock',true);
   tide.classList.add('opened');
   const kind=file?mediaKind(meta.mime):'letter';
-  const narration=!localPack&&meta.demo==='voice';
+  const narration=!mailPack&&meta.demo==='voice';
   const label=narration?'本机合成语音':({audio:'录音',video:'短片',image:'图片',file:'附件',letter:'来信'})[kind];
-  text('kind',meta.reply?'海底回信':(localPack?'':'示例 · ')+label);
+  show('kind',true);$('tideTitle').removeAttribute('lang');
+  text('kind',meta.reply?'海底回信':(mailPack?'':'示例 · ')+label);
   text('tideTitle',meta.title);text('letter',meta.text);
   show('letter',!!meta.text);show('material',!!file);show('listenRow',narration);
-  show('keepFile',!!localPack&&!!meta.reply);
   if(narration)window.speechSynthesis?.getVoices();
   if(file){
     const type=usableType(meta.mime);
@@ -255,15 +244,12 @@ window.addEventListener('storage',e=>{
   if(current&&(!e.key||e.key.startsWith(prefix(current)))){endShare();listReplies()}
 });
 
-// A reply can travel as a file, or in the fragment of an explicitly shared URL.
+// The sender explicitly shares a link, and the recipient enters the same code.
 // A fragment never contains the word, decoded title or clear text of a reply.
 const mailPrefix='#pearl=';
 function makeLink(pack){
   const fragment=btoa(JSON.stringify(pack)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
   return 'https://actantcho.com/'+mailPrefix+fragment;
-}
-function savePack(pack){
-  if(pack)download('Actantcho-回信.pearl',new Blob([JSON.stringify(pack)],{type:'application/octet-stream'}));
 }
 async function share(item,c){
   if(c!==current)return;
@@ -271,17 +257,13 @@ async function share(item,c){
   try{
     const card=await newCard(c.key,{title:'给你的回信',text:item.body,reply:true},null);
     if(c!==current||shareId!==item.id)return;
-    sharing={format:'actantcho-pearl-1',salt:c.salt,cards:[card]};
-    const link=makeLink(sharing),short=link.length<=2000;
-    $('mailLink').value=short?link:'';
-    show('mailLink',short);show('copyLink',short);
-    show('nativeShare',short&&typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({url:link})));
-    text('shareInfo',short?'把链接发给对方，用相同暗号阅读。简单暗号只适合试玩。':'回信较长，请把文件发给对方。点开珍珠，选择本地文件，输入相同暗号。');
+    const link=makeLink({format:'actantcho-pearl-1',salt:c.salt,cards:[card]});
+    $('mailLink').value=link;
+    show('nativeShare',typeof navigator.share==='function'&&(!navigator.canShare||navigator.canShare({url:link})));
+    text('shareInfo',link.length<=2000?'把链接发给对方，用相同的 Code 阅读。简单口令只适合试玩。':'链接较长，请完整复制给对方，使用相同的 Code 阅读。');
     show('sharePanel',true);$('sharePanel').scrollIntoView({block:'nearest'});focus($('sharePanel').querySelector('h3'));
   }catch{if(c===current)text('replyStatus','分享暂不可用，可以导出文本。')}
 }
-$('keepFile').onclick=()=>savePack(localPack);
-$('downloadMail').onclick=()=>savePack(sharing);
 $('endShare').onclick=endShare;
 $('copyLink').onclick=async()=>{
   const field=$('mailLink'),link=field.value;
@@ -303,11 +285,11 @@ function openMail(){
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if($('landing').hidden||tide.open)return;
     try{
-      if(!/^[a-zA-Z0-9_-]{1,2000}$/.test(data))throw Error('mail');
+      if(!/^[a-zA-Z0-9_-]{1,16384}$/.test(data))throw Error('mail');
       const p=parsePack(atob(data.replace(/-/g,'+').replace(/_/g,'/')));
       if(p.cards.length!==1||p.cards[0].payload)throw Error('mail');
-      enter(p,'mail');
-    }catch{enter();text('answer','回信链接不完整，请让对方重新分享。')}
+      enter(p);
+    }catch{enter();text('answer','This link is incomplete.')}
   }));
 }
 window.addEventListener('hashchange',openMail);
