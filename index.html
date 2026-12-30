@@ -10,22 +10,13 @@
   <meta property="og:title" content="Actantcho">
   <meta property="og:description" content="即将上线 · Coming soon">
   <meta property="og:type" content="website">
-  <link rel="icon" type="image/svg+xml" href="./mark.svg">
-  <link rel="stylesheet" href="./site.css">
-  <script defer src="./ocean.js"></script>
+  <link rel="icon" type="image/svg+xml" href="./mark.svg?v=2">
+  <link rel="stylesheet" href="./site.css?v=2">
+  <script defer src="./dive.js?v=2"></script>
+  <script defer src="./ocean.js?v=2"></script>
 </head>
 <body>
-  <div class="scene" aria-hidden="true">
-    <div class="sun"></div>
-    <div class="sea"></div>
-    <canvas id="water"></canvas>
-    <div class="grain"></div>
-  </div>
   <header>
-    <svg class="monogram" viewBox="0 0 54 48" aria-hidden="true">
-      <path d="M2 42 19.5 6h8L10 42H2Zm18 0 11-23 3.9 8.6L28 42h-8Zm7.5-36L45 42h8L35.5 6h-8Z" fill="currentColor"/>
-      <circle cx="46.3" cy="10.1" r="4.8" fill="var(--flame)"/>
-    </svg>
     <div class="actions" hidden>
       <button type="button" id="theme" aria-label="切换到夜景" title="切换到夜景">
         <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.6 15.45A8.45 8.45 0 0 1 8.55 4.4 8.47 8.47 0 1 0 19.6 15.45Z"/></svg>
@@ -38,8 +29,49 @@
     </div>
   </header>
   <main>
-    <h1 lang="en">Actantcho</h1>
-    <p><span>即将上线</span><i aria-hidden="true"></i><span lang="en">Coming soon</span></p>
+    <section class="surface" aria-labelledby="title">
+      <div class="scene" aria-hidden="true">
+        <div class="sun"></div>
+        <div class="sea"></div>
+        <canvas id="water"></canvas>
+        <div class="grain"></div>
+      </div>
+      <div class="intro">
+        <h1 lang="en" id="title">Actantcho</h1>
+        <p><span>即将上线</span><i aria-hidden="true"></i><span lang="en">Coming soon</span></p>
+      </div>
+      <button class="journey" id="dive" type="button" aria-label="下潜，探索海洋" title="下潜" hidden>
+        <svg viewBox="0 0 28 36" aria-hidden="true"><path d="M14 3v28m-8-8 8 8 8-8"/></svg>
+      </button>
+    </section>
+    <section class="ocean" aria-label="海面之下" hidden>
+      <canvas id="deep" role="img" aria-label="从波光下的鱼群与座头鲸，经过滑翔的蝠鲼，穿过发光水母，抵达珊瑚环绕的海床。"></canvas>
+      <div class="gauge" aria-hidden="true"><span></span><b>0</b> m</div>
+      <button id="pearl" aria-label="触碰海底的珍珠" type="button" aria-haspopup="dialog" aria-controls="tide" hidden></button>
+      <button class="journey" type="button" id="back" hidden>
+        <svg viewBox="0 0 28 36" aria-hidden="true"><path d="M14 33V5m-8 8 8-8 8 8"/></svg>
+        <span>回到海面</span>
+      </button>
+    </section>
   </main>
+  <dialog id="tide" aria-labelledby="tide-title">
+    <button id="dismiss" type="button" aria-label="关闭">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12m0-12L6 18"/></svg>
+    </button>
+    <div class="pearl-light" aria-hidden="true"></div>
+    <h2 id="tide-title">潮汐暗号</h2>
+    <form id="tide-form" autocomplete="off" novalidate>
+      <label for="digits">输入四位数字，打开这颗珍珠</label>
+      <input id="digits" inputmode="numeric" pattern="[0-9]{4}" autocomplete="off" autocapitalize="off"
+             spellcheck="false" enterkeyhint="done" placeholder="····" aria-describedby="feedback" required>
+      <div id="feedback" role="status"></div>
+      <button class="answer" type="submit">解锁</button>
+    </form>
+    <article id="letter" tabindex="-1" hidden>
+      <div>你游到了两百米深的地方，<br>终于听见了我藏起来的那句话。</div>
+      <div>今天辛苦了。<br>等你上岸，我们一起去看海吧。</div>
+      <button id="finish" class="answer" type="button">收起信笺</button>
+    </article>
+  </dialog>
 </body>
 </html>
