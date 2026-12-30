@@ -75,3 +75,31 @@ html:has(#tide[open]){overflow:hidden}
 @media(max-height:480px){#tide .pearl-mark{display:none}#tide:not(.opened) #tideTitle{margin-bottom:18px}#tide:not(.opened) .tidebody{padding-bottom:24px}#tide #tideTitle{margin-bottom:15px}#tide .tidebar{height:45px}#tide.opened #kind{margin-top:-9px}}
 @media(prefers-reduced-motion:no-preference){#tide[open]{animation:tideOpen .32s ease-out}#tide #gift:not([hidden]){animation:tideOpen .32s ease-out}}
 @keyframes tideOpen{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* A single, replayable greeting. Nothing is revealed before a correct code. */
+#tide.birthday{width:min(calc(100% - 34px),406px);background:radial-gradient(ellipse 75% 198px at 50% 8%,#337a9659,transparent 97%),linear-gradient(158deg,#092b48fa,#05182efc 84%)}
+#tide.birthday .pearl-mark{display:grid;width:39px;margin:0 auto 31px}
+#tide.birthday .pearl-mark i:before,#tide.birthday .pearl-mark i:after{content:"";display:block;position:absolute;background:#fff0c5;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);width:11px;height:15px;top:-38px;right:-11px}
+#tide.birthday .pearl-mark i:after{left:-6px;top:-19px;width:7px;height:11px}
+#tide.birthday #tideTitle{color:#fff4d9;letter-spacing:.11em;font-size:clamp(23px,6vw,28px);font-weight:450;margin:0 0 21px .1em}
+#tide.birthday #greeting{display:inline-block;vertical-align:top}
+#tide.birthday #playVoice,#tide.birthday #writeBack{display:inline-flex;align-items:center;justify-content:center;vertical-align:top;border-radius:26px;min-width:108px;min-height:44px;padding:0 18px;margin:0 4px 12px}
+#tide.birthday #playVoice{background:#fff0ce;color:#143651;letter-spacing:.02em}
+#tide.birthday #playVoice:hover{background:#fff7e7}
+#tide.birthday #playVoice svg{width:14px;height:14px}
+#tide.birthday #playVoice:not([data-state=playing]) .voiceEnd,#tide.birthday #playVoice[data-state=playing] .voiceStart{display:none}
+#tide.birthday #writeBack{box-shadow:inset 0 0 0 1px #a2d9ec52;background:#abddff0a;color:#eefaff}
+#tide.birthday #writeBack:hover{background:#b3e4ff22}
+#tide.birthday #voiceCredit{margin-top:13px;font-size:11px;line-height:1.65;color:#9ab6cc;font-weight:400}
+#tide.birthday #voiceCredit a{color:inherit;text-decoration:underline;text-decoration-color:#8dbbd957;text-underline-offset:3px}
+#tide.birthday #voiceCredit a:hover{color:#fff}
+#tide.birthday #letter{margin:4px 0 17px;text-align:center}
+@media(prefers-reduced-motion:no-preference){
+  #tide.birthday .pearl-mark{animation:pearlLight 2.9s ease-in-out infinite}
+  #tide.birthday .pearl-mark i:before{animation:gleam 2.7s ease-in-out infinite}
+  #tide.birthday .pearl-mark i:after{animation:gleam 2.2s ease-in-out infinite reverse}
+}
+@keyframes pearlLight{0%,100%{filter:drop-shadow(0 0 5px #ffdf975c)}50%{filter:drop-shadow(0 0 14px #ffdf979e)}}
+@keyframes gleam{0%,100%{transform:scale(.5);opacity:.28}50%{transform:scale(1);opacity:1}}
+@media(max-width:364px){#tide.birthday #playVoice,#tide.birthday #writeBack{min-width:92px;padding:0 13px;margin-inline:3px}}
+@media(max-height:440px){#tide.birthday .pearl-mark{display:none}}
