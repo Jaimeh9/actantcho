@@ -11,10 +11,10 @@
  <link rel="icon" href="./mark.svg">
  <link rel="stylesheet" href="./style.css?v=11">
  <link rel="stylesheet" href="./site.css?v=10">
- <link rel="stylesheet" href="./pearl.css?v=8">
+ <link rel="stylesheet" href="./pearl.css?v=12">
  <script defer src="./dive.js?v=5"></script>
  <script defer src="./ocean.js?v=5"></script>
- <script type="module" src="./pearl.js?v=8"></script>
+ <script type="module" src="./pearl.js?v=12"></script>
  <script type="module" src="./app.js?v=11"></script>
  <link rel="modulepreload" href="./usb.js?v=3" fetchpriority="high">
 </head>
@@ -96,17 +96,8 @@
     </form>
     <div id="gift" hidden>
       <div id="material"></div>
-      <div id="greeting" lang="en" hidden>
-        <button type="button" id="playVoice" aria-label="Play">
-          <svg class="voiceStart" aria-hidden="true"><use href="#i-play"/></svg>
-          <svg class="voiceEnd" aria-hidden="true"><use href="#i-stop"/></svg>
-          <span id="playLabel">Play</span>
-        </button>
-        <p id="playNotice" class="notice" role="status"></p>
-      </div>
       <p id="letter"></p>
       <div id="listenRow" hidden><button id="readAloud" type="button" class="op"><svg aria-hidden="true"><use href="#i-sound"/></svg><span>本机朗读</span></button><p id="voiceInfo" class="notice" role="status"></p></div>
-      <p id="voiceCredit" lang="en" hidden>Voice by <a href="https://commons.wikimedia.org/wiki/File:Zh-cmn-%E7%94%9F%E6%97%A5%E5%BF%AB%E6%A8%82.opus" target="_blank" rel="noreferrer">Wyang</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noreferrer">CC BY-SA 3.0</a> · <a id="voiceSave" download>Opus → MP3</a></p>
     </div>
   </div>
 </dialog>

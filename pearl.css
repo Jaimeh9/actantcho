@@ -55,20 +55,12 @@ html:has(#tide[open]){overflow:hidden}
 @media(prefers-reduced-motion:no-preference){#tide[open]{animation:tideOpen .32s ease-out}#tide #gift:not([hidden]){animation:tideOpen .32s ease-out}}
 @keyframes tideOpen{from{opacity:.25;transform:translateY(8px)}to{opacity:1;transform:none}}
 
-/* A single, replayable greeting. Nothing is revealed before a correct code. */
+/* A single line beneath the pearl. */
 #tide.birthday{width:min(calc(100% - 34px),406px);background:radial-gradient(ellipse 75% 198px at 50% 8%,#337a9659,transparent 97%),linear-gradient(158deg,#092b48fa,#05182efc 84%)}
-#tide.birthday .pearl-mark{display:grid;width:39px;margin:0 auto 31px}
+#tide.birthday .pearl-mark{display:grid;width:39px;margin:6px auto 33px}
 #tide.birthday .pearl-mark i:before,#tide.birthday .pearl-mark i:after{content:"";display:block;position:absolute;background:#fff0c5;clip-path:polygon(50% 0,61% 38%,100% 50%,61% 62%,50% 100%,39% 62%,0 50%,39% 38%);width:11px;height:15px;top:-38px;right:-11px}
 #tide.birthday .pearl-mark i:after{left:-6px;top:-19px;width:7px;height:11px}
-#tide.birthday #tideTitle{color:#fff4d9;letter-spacing:.11em;font-size:clamp(23px,6vw,28px);font-weight:450;margin:0 0 21px .1em}
-#tide.birthday #playVoice{display:flex;align-items:center;justify-content:center;border-radius:26px;min-width:116px;min-height:44px;padding:0 20px;margin:0 auto;background:#fff0ce;color:#143651;letter-spacing:.02em}
-#tide.birthday #playVoice:hover{background:#fff7e7}
-#tide.birthday #playVoice svg{width:14px;height:14px}
-#tide.birthday #playVoice:not([data-state=playing]) .voiceEnd,#tide.birthday #playVoice[data-state=playing] .voiceStart{display:none}
-#tide.birthday #voiceCredit{margin-top:24px;font-size:11px;line-height:1.65;color:#9ab6cc;font-weight:400}
-#tide.birthday #voiceCredit a{color:inherit;text-decoration:underline;text-decoration-color:#8dbbd957;text-underline-offset:3px}
-#tide.birthday #voiceCredit a:hover{color:#fff}
-#tide.birthday #letter{margin:16px 0 0;text-align:center}
+#tide.birthday #tideTitle{color:#fff4d9;letter-spacing:.11em;font-size:clamp(23px,6vw,28px);font-weight:450;font-variant-east-asian:proportional-width;margin:0 auto 25px;padding-left:.11em}
 @media(prefers-reduced-motion:no-preference){
   #tide.birthday .pearl-mark{animation:pearlLight 2.9s ease-in-out infinite}
   #tide.birthday .pearl-mark i:before{animation:gleam 2.7s ease-in-out infinite}
