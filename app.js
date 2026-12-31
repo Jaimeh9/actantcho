@@ -2,7 +2,7 @@ import {RobotPort,serialAvailable,stationCommand} from './usb.js?v=3';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const svg=(name)=>'<svg aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 
-const localKey='actantcho.usb.profile.v2';
+const localKey='actantcho.usb.profile.v3',previousKey='actantcho.usb.profile.v2';
 const modal=$('#modal');
 const neutral=()=>({head:0,body:0,left:0,right:0});
 let stage=null, pose=neutral(), displayed=neutral(), chosen='nod', list=[], volume=30, beforeMute=30;
@@ -17,14 +17,14 @@ const connected=()=>!!port?.active&&!!state;
 const live=()=>connected()&&$('#live').checked;
 const angle=n=>(n>0?'+':'')+n+'°';
 const text=(id,v)=>{const el=$(id);if(el.textContent!==v)el.textContent=v;};
-const axis=[['head','抬头',-7,7,'°'],['body','转身',-18,18,'°'],['left','左臂',0,55,'°'],['right','右臂',0,55,'°']];
+const axis=[['head','抬头',-7,7,'°'],['body','转身',-18,18,'°'],['left','左翼',0,10,'°'],['right','右翼',0,10,'°']];
 const presets={
  nod:{name:'点头',parts:[{head:4},{head:-7},{}],icon:'M7 8a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 15v6m-3-3 3 3 3-3'},
  up:{name:'抬头',parts:[{head:7},{}],icon:'M7 16a5 5 0 1 0 10 0 5 5 0 1 0-10 0M12 9V3m-3 3 3-3 3 3'},
- wave:{name:'挥手',parts:[{right:49,head:4},{right:20},{right:51,head:3},{}],icon:'M8 14 4 9q0-3 2-1l3 3-3-7q1-2 2-1l4 7-1-7q1-2 2 0l2 7 1-4q1-2 2 0l1 9q0 7-8 6l-6-5q-2-3 3-2M20 2l1 3'},
+ wave:{name:'挥翼',parts:[{right:10,head:4},{right:3},{right:10,head:3},{}],icon:'M5 19c3-9 6-12 16-15-1 7-5 14-12 14m-5 3L15 10M9 6 8 3M6 9 3 8'},
  left:{name:'向左看',parts:[{body:17,head:2},{}],icon:'M20 12c0 7-15 7-15 1 0-4 6-5 12-4M8 4 3 9l5 5'},
  right:{name:'向右看',parts:[{body:-17,head:2},{}],icon:'M4 12c0 7 15 7 15 1 0-4-6-5-12-4M16 4l5 5-5 5'},
- stretch:{name:'舒展',parts:[{head:5,right:49,left:49},{head:3,right:28,left:28},{}],icon:'M9 5a3 3 0 1 0 6 0 3 3 0 1 0-6 0M12 10v10M3 6q9 13 18 0M8 21h8'}
+ stretch:{name:'展翼',parts:[{head:5,right:10,left:10},{head:3,right:5,left:5},{}],icon:'M11 17C5 17 3 11 2 5c7 2 9 5 9 12Zm2 0c6 0 8-6 9-12-7 2-9 5-9 12ZM12 16v4'}
 };
 function tell(text){
   const node=$('#toast');node.textContent=text;node.hidden=false;clearTimeout(toastClock);
@@ -87,7 +87,7 @@ function framesOf(items){
   if(last&&axis.some(([k])=>last[k]!==0))steps.push({...neutral(),ms:950});
   return steps;
 }
-function armUse(items){return framesOf(items).some(x=>x.left||x.right);}
+function usesWings(items){return framesOf(items).some(x=>x.left||x.right);}
 function load(item,animate=false){
   if(animate&&live())endLive();
   endPreview();chosen=item.name;$('#pace').value=item.ms;
@@ -131,8 +131,8 @@ function startPreview(mode){
     const {p,i}=steps[j];
     if (partIndex!==i){
       partIndex=i;
-      const arm=armUse([sequence[i]]);
-      $('#previewCaption').textContent=(mode==='sequence'? (i+1)+' / '+sequence.length+' · ':'')+describe(sequence[i])+(arm?' · 仅模型':'');
+      const wings=usesWings([sequence[i]]);
+      $('#previewCaption').textContent=(mode==='sequence'? (i+1)+' / '+sequence.length+' · ':'')+describe(sequence[i])+(wings?' · 仅模型':'');
       $$('.chip').forEach((c,index)=>c.classList.toggle('current',mode==='sequence'&&index===i));
     }
     const f=Math.max(0,Math.min(1,(t-t0)/p.ms)),w=f*f*(3-2*f);
@@ -143,7 +143,8 @@ function startPreview(mode){
     }
     frame=requestAnimationFrame(draw);
   }
-  frame=requestAnimationFrame(draw);
+  // Show the first pose and its caption together, before the next paint.
+  draw(t0);
 }
 $('#play').onclick=()=>startPreview('single');
 $('#playSequence').onclick=()=>startPreview('sequence');
@@ -181,9 +182,26 @@ $('#save').onclick=()=>{
     $('#saveLabel').textContent='已保存';tell('动作序列和预览音量已保存在这个浏览器。');
   }catch{tell('未能保存，请允许浏览器使用本机存储。');}
 };
+// Preserve older sequences without overwriting the original 0–55° arm profile.
+function adaptProfile(data){
+  if(!Array.isArray(data?.list)||data.list.length>8)return null;
+  function adapt(item){
+    if(!item?.pose)return null;
+    const pose={...item.pose};
+    for(const side of ['left','right']){
+      const degree=pose[side];
+      if(!Number.isInteger(degree)||degree<0||degree>55)return null;
+      // A raised wing must stay preview-only even after rounding.
+      pose[side]=degree===0?0:Math.max(1,Math.round(degree*10/55));
+    }
+    return {...item,pose};
+  }
+  return {...data,list:data.list.map(adapt),selected:adapt(data.selected)};
+}
 function restoreLocal(){
   try{
-    const data=JSON.parse(localStorage.getItem(localKey));
+    const currentData=localStorage.getItem(localKey);
+    const data=currentData===null?adaptProfile(JSON.parse(localStorage.getItem(previousKey))):JSON.parse(currentData);
     if(Array.isArray(data?.list)&&data.list.length<=8&&data.list.every(validItem)&&validItem(data.selected)
         &&Number.isInteger(data.volume)&&data.volume>=0&&data.volume<=100){
       list=data.list.map(x=>({name:x.name,ms:x.ms,pose:Object.fromEntries(axis.map(([k])=>[k,x.pose[k]]))}));volume=data.volume;load(data.selected);
@@ -212,33 +230,59 @@ $$('nav button').forEach((btn,n)=>{
   };
 });
 
+function reportSide(back){
+  const btn=$('#flipView');
+  btn.textContent=back?'看正面':'看背面';
+  btn.setAttribute('aria-label',back?'切换到正面':'切换到背面');
+}
+$('#flipView').onclick=()=>stage?.flip();
 function fallback(canvas){
   canvas.hidden=true;
-  const alt=document.querySelector('#alt');alt.removeAttribute('hidden');
-  document.querySelector('#previewMode').textContent='平面预览';
-  document.querySelector('#drag').hidden=true;
-  document.querySelector('#view').disabled=true;
-  return {show(p){
-    alt.querySelector('.face').setAttribute('transform','translate('+(p.body*.7)+' '+(-p.head*1.55)+')');
-    alt.querySelector('.wingL').setAttribute('transform','rotate('+(-p.left)+' 182 177)');
-    alt.querySelector('.wingR').setAttribute('transform','rotate('+p.right+' 119 177)');
-  },lamp(color){alt.querySelector('circle[cy="188"]').setAttribute("fill","#"+color.toString(16).padStart(6,"0"))},reset(){}};
+  const alt=$('#alt'),face=alt.querySelector('.face'),orb=alt.querySelector('.orb');
+  alt.removeAttribute('hidden');
+  text('#previewMode','LUMA P1 · 2D');
+  $('#drag').hidden=true;
+  let back=false,position=neutral();
+  function render(){
+    const p=position;
+    for(const el of alt.querySelectorAll('.rear'))el.toggleAttribute('hidden',!back);
+    face.toggleAttribute('hidden',back);
+    for(const edge of orb.querySelectorAll(':scope > .wingL,:scope > .wingR'))edge.toggleAttribute('hidden',back);
+    orb.setAttribute('transform','translate('+p.body*.16+' '+(back?1:-1)*p.head*.42+')');
+    face.setAttribute('transform','translate('+p.body*1.4+' '+(-p.head*1.4)+')');
+    for(const side of ['L','R']){
+      const angle=side==='L'?p.left:p.right;
+      const sign=(side==='L'?-1:1)*(back?-1:1);
+      for(const el of alt.querySelectorAll('.wing'+side)){
+        el.setAttribute('transform','rotate('+(-sign*angle)+' '+(160+sign*52)+' 68)');
+      }
+    }
+    reportSide(back);
+  }
+  return {
+    show(p){position=p;render()},
+    lamp(color){$('#p1-led').setAttribute('fill','#'+color.toString(16).padStart(6,'0'))},
+    flip(){back=!back;render()},reset(){back=false;render()}
+  };
 }
 function stageReady(){
   if(stagePromise)return;
   const canvas=$('#robot'),alt=$('#alt');
   stage=fallback(canvas);
   stage.show(displayed);stage.lamp(lightColors[requestedLamp]);
-  text('#previewMode','正在加载 3D');
-  import('./sea.js?v=3').catch(()=>{});
-  stagePromise=import('./stage.js?v=4').then(m=>{
-    canvas.hidden=false;alt.setAttribute('hidden','');$('#drag').hidden=false;$('#view').disabled=false;
-    text('#previewMode','3D 预览');
-    stage=m.robot(canvas,fallback);stage.show(displayed);stage.lamp(lightColors[requestedLamp]);
+  text('#previewMode','载入 LUMA P1');
+  $('#flipView').disabled=$('#view').disabled=true;
+  stagePromise=import('./stage.js?v=11').then(async mod=>{
+    const next=await mod.robot(canvas,reportSide);
+    canvas.hidden=false;
+    stage=next;
+    stage.fit();stage.show(displayed);stage.lamp(lightColors[requestedLamp]);
+    alt.setAttribute('hidden','');$('#drag').hidden=false;
+    text('#previewMode','LUMA P1 · 3D');
   }).catch(()=>{
     stage=fallback(canvas);stage.show(displayed);stage.lamp(lightColors[requestedLamp]);
-    tell('暂时无法加载 3D，已切换为平面预览。');
-  });
+    tell('当前使用平面预览，可切换正面和背面。');
+  }).finally(()=>{$('#flipView').disabled=$('#view').disabled=false});
 }
 // Two views share one document. Web Serial grants stay with this tab.
 const connectionHint=()=>serialAvailable()?'':'实机连接请用电脑上的 Chrome 或 Edge 浏览器。';
@@ -365,13 +409,13 @@ function syncDevice(){
   $('#add').disabled=locked||list.length>=8;
   $('#clear').disabled=$('#playSequence').disabled=locked||!list.length;
   $('#motionActions').hidden=!online;
-  $('#sendPose').disabled=!safe||armUse([current()]);
-  $('#sendSequence').disabled=!safe||!list.length||armUse(list);
+  $('#sendPose').disabled=!safe||usesWings([current()]);
+  $('#sendSequence').disabled=!safe||!list.length||usesWings(list);
   text('#motionInfo',!online?'预览不会驱动实机。连接 USB 后可以同步抬头和转身。':
       task==='motion'?'机器人正在执行。按 Esc 或点上方停止。':
       active?'抬头和转身会实时同步。选择预览会退出同步。':
-      armUse([current()])?'当前动作含手臂，仅支持模型预览。':
-      list.length&&armUse(list)?'序列含手臂动作，仅支持模型预览。':'抬头和转身可在实机执行，手臂仅供预览。');
+      usesWings([current()])?'当前动作含翼片，仅支持模型预览。':
+      list.length&&usesWings(list)?'序列含翼片动作，仅支持模型预览。':'抬头和转身可在实机执行，翼片仅供预览。');
   text('#deviceMsg',online?'Actantcho 1.0.0  ·  USB':'Actantcho  ·  预览模式');
   text('#tip',online?'角度为设备输出指令，无位置传感器反馈。':'预览和编排都在本机完成。');
   text('#soundMode',online?'机器人 · '+s.volume+'%':'本机预览');
@@ -443,7 +487,7 @@ async function stop(quiet=false){
 }
 $('#stopDevice').onclick=()=>stop();
 async function execute(items){
-  if(!connected()||task||!items.length||armUse(items)||state.moving||state.speaking)return;
+  if(!connected()||task||!items.length||usesWings(items)||state.moving||state.speaking)return;
   endPreview();endLive();stopMac();
   const run=++stopEpoch,device=port;
   task='motion';syncDevice();
@@ -625,7 +669,7 @@ $('#details').onclick=()=>{
   const info=connected()?
    '<dl><dt>固件</dt><dd>Actantcho 1.0.0</dd><dt>连接方式</dt><dd>USB · ESP32-S3</dd><dt>本次开机</dt><dd>'+state.uptime+' 秒</dd><dt>网络状态</dt><dd>'+wifiNames[state.wifi]+'</dd></dl>':
    '<p>请用 USB 数据线将机器人接到电脑，使用 Chrome 或 Edge 点击连接，选择机器人的 USB 串口。</p>';
-  dialog('设备信息',info+'<p>简化模型可以预览四个关节。实机支持抬头和转身，回读显示设备发给舵机的相对角度指令。手臂仅供预览。</p><p>开启实时同步后，拖动滑杆会让机器人运动。按 Esc、停止或切换到其他标签页可停止输出。</p>');
+  dialog('设备信息',info+'<p>LUMA P1 可预览点头、转身和双翼开合。实机支持抬头和转身，回读显示设备发给舵机的相对角度指令。翼片仅供预览。</p><p>开启实时同步后，拖动滑杆会让机器人运动。按 Esc、停止或切换到其他标签页可停止输出。</p>');
 };
 $('#close').onclick=()=>modal.close();
 modal.onclick=e=>{

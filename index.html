@@ -9,20 +9,14 @@
  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'none'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'">
  <title>Actantcho · Coming soon</title>
  <link rel="icon" href="./mark.svg">
- <link rel="stylesheet" href="./style.css?v=3">
+ <link rel="stylesheet" href="./style.css?v=11">
  <link rel="stylesheet" href="./site.css?v=10">
  <link rel="stylesheet" href="./pearl.css?v=8">
  <script defer src="./dive.js?v=5"></script>
  <script defer src="./ocean.js?v=5"></script>
  <script type="module" src="./pearl.js?v=8"></script>
- <script type="module" src="./app.js?v=4"></script>
+ <script type="module" src="./app.js?v=11"></script>
  <link rel="modulepreload" href="./usb.js?v=3" fetchpriority="high">
- <link rel="modulepreload" href="./lib/three.core.min.js" fetchpriority="low">
- <link rel="modulepreload" href="./lib/three.module.min.js" fetchpriority="low">
- <link rel="modulepreload" href="./lib/RoomEnvironment.js" fetchpriority="low">
- <link rel="modulepreload" href="./lib/RoundedBoxGeometry.js" fetchpriority="low">
- <link rel="modulepreload" href="./stage.js?v=4" fetchpriority="low">
- <link rel="modulepreload" href="./sea.js?v=3" fetchpriority="low">
 </head>
 <body>
 <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -134,32 +128,48 @@
  </div>
  <div class="layout">
   <div class="display">
-   <section class="stage" aria-label="桌面机器人模型">
-    <div class="sun"></div><canvas id="sea" aria-hidden="true"></canvas>
-    <canvas id="robot" tabindex="0" aria-label="四关节预览，拖动或用左右方向键转动视角"></canvas>
-    <svg id="alt" viewBox="0 0 300 300" role="img" aria-label="平面关节预览" hidden>
-      <defs><linearGradient id="shell" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fff"/><stop offset=".6" stop-color="#f5f7fc"/><stop offset="1" stop-color="#8ba1ba"/></linearGradient></defs>
-      <ellipse cx="150" cy="253" rx="84" ry="13" fill="#092f5b42"/>
-      <rect x="92" y="229" width="116" height="23" rx="11" fill="url(#shell)"/>
-      <path d="M100 240h100" stroke="#345669" stroke-width="3"/>
-      <g fill="url(#shell)" stroke="#8b9db5" stroke-width="1">
-       <rect x="108" y="144" width="84" height="90" rx="37"/>
-       <g class="wingL"><rect x="188" y="162" width="24" height="61" rx="13" transform="rotate(-10 187 160)"/></g>
-       <g class="wingR"><rect x="86" y="162" width="24" height="61" rx="13" transform="rotate(10 110 160)"/></g>
+   <section class="stage" aria-label="LUMA P1 微翼机器人模型">
+    <canvas id="robot" tabindex="0" aria-label="LUMA P1 三维预览。拖动或用方向键旋转，滚轮、双指或加减键缩放，Home 键重置视角。"></canvas>
+    <svg id="alt" viewBox="0 0 320 320" role="img" aria-label="LUMA P1 平面动作预览" hidden>
+      <defs>
+       <radialGradient id="p1-ball" cx=".31" cy=".23" r=".81">
+        <stop stop-color="#fffefa"/><stop offset=".53" stop-color="#e9eaeb"/><stop offset=".86" stop-color="#c0c9d1"/><stop offset="1" stop-color="#929eaa"/>
+       </radialGradient>
+       <linearGradient id="p1-foot" x2="0" y2="1">
+        <stop stop-color="#fafcfc"/><stop offset=".28" stop-color="#eef0ef"/><stop offset=".68" stop-color="#d2d9dd"/><stop offset="1" stop-color="#99a7b2"/>
+       </linearGradient>
+       <radialGradient id="p1-shadow"><stop stop-color="#213d56" stop-opacity=".73"/><stop offset="1" stop-color="#304859" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="160" cy="275" rx="123" ry="26" fill="url(#p1-shadow)"/>
+      <rect x="83" y="251" width="154" height="27" rx="13" fill="#425264"/>
+      <rect x="65" y="198" width="190" height="77" rx="32" fill="url(#p1-foot)"/>
+      <ellipse cx="160" cy="210" rx="53" ry="14" fill="#84909a"/>
+      <rect x="113" y="191" width="94" height="21" rx="10" fill="#ced2d4"/>
+      <ellipse cx="160" cy="200" rx="44" ry="10" fill="#2e424e"/>
+      <g class="orb">
+       <circle cx="160" cy="120" r="84" fill="url(#p1-ball)"/>
+       <g class="wingL"><path d="M95 69C69 83 69 152 95 164Q83 117 95 69" fill="url(#p1-ball)" stroke="#798b98" stroke-width=".9"/></g>
+       <g class="wingR"><path d="M225 69C251 83 251 152 225 164Q237 117 225 69" fill="url(#p1-ball)" stroke="#798b98" stroke-width=".9"/></g>
+       <g class="face">
+        <path d="M156 50h.2m3.7 0h.2m3.7 0h.2" stroke="#a0acb1" stroke-width="1.7" stroke-linecap="round"/>
+        <circle cx="160" cy="120" r="14.5" fill="#394f65"/>
+        <circle id="p1-led" cx="160" cy="120" r="11.6" fill="#55dcff"/>
+        <circle cx="157" cy="117" r="8" fill="#ffffff" opacity=".18"/>
+       </g>
+       <g class="rear" hidden>
+        <g class="wingR"><ellipse cx="109" cy="116" rx="25" ry="49" transform="rotate(9 109 116)" fill="url(#p1-ball)" stroke="#778898" stroke-width="1.2"/></g>
+        <g class="wingL"><ellipse cx="211" cy="116" rx="25" ry="49" transform="rotate(-9 211 116)" fill="url(#p1-ball)" stroke="#778898" stroke-width="1.2"/></g>
+        <path d="M154 117h12m-16 4h20m-23 4h26m-28 4h30m-28 4h26m-23 4h20m-16 4h12" stroke="#263749" stroke-width="2" stroke-linecap="round"/>
+       </g>
       </g>
-      <circle cx="150" cy="188" r="6" fill="#138da2"/>
-      <g class="face">
-       <path d="M123 65v-24" stroke="#8d9ba7" stroke-width="4"/><circle cx="123" cy="38" r="7" fill="#fd8552"/>
-       <rect x="73" y="94" width="154" height="38" rx="15" fill="#fc8e5b"/>
-       <rect x="84" y="57" width="132" height="105" rx="37" fill="url(#shell)" stroke="#829fb8"/>
-       <rect x="95" y="72" width="110" height="77" rx="30" fill="#152942"/>
-       <rect x="121" y="95" width="10" height="22" rx="5" fill="#88f6ed"/><rect x="169" y="95" width="10" height="22" rx="5" fill="#88f6ed"/>
-       <path d="M142 121q8 9 16 0" stroke="#88f6ed" stroke-width="3" fill="none"/>
-      </g>
+      <g class="rear" hidden><rect x="126" y="242" width="68" height="23" rx="7" stroke="#9aa4ad"/><rect x="141" y="248" width="23" height="10" rx="4" fill="#233744"/><circle cx="174" cy="253" r="5" fill="#233744"/></g>
     </svg>
-    <span class="pill"><svg><use href="#i-cube"/></svg><span id="previewMode">3D 预览</span></span>
-    <button class="icon glass" id="view" title="重置视角" aria-label="重置视角"><svg><use href="#i-spin"/></svg></button>
-    <div id="drag">拖动旋转视角</div>
+    <span class="pill"><svg><use href="#i-cube"/></svg><span id="previewMode">LUMA P1</span></span>
+    <div class="camera-tools">
+      <button class="glass" id="flipView" type="button" aria-label="切换到背面">看背面</button>
+      <button class="icon glass" id="view" title="重置视角" aria-label="重置视角"><svg><use href="#i-spin"/></svg></button>
+    </div>
+    <div id="drag"><span>拖动旋转 · 滚轮缩放</span><span>拖动旋转 · 双指缩放</span></div>
     <div class="caption" id="previewCaption" role="status" hidden></div>
    </section>
    <div id="readback" hidden>

@@ -49,20 +49,25 @@ h1 span{font-weight:400;color:#637d92}
 .display{min-width:0;display:grid;gap:19px}
 .card,.stage{border-radius:25px;overflow:hidden;box-shadow:0 4px 22px #2d4d6810,0 0 0 1px #20395909}
 .card{background:white}
-.stage{height:clamp(398px,50vh,547px);min-width:0;position:relative;isolation:isolate;background:radial-gradient(ellipse 64% 46% at 22% 74%,#ffddb1b0,transparent 80%),linear-gradient(#ccdef2 0%,#edf3fc 29%,#fff3e7 64%,#facbb3 74%,#7eabc0 75%)}
-.stage .sun{position:absolute;left:23%;top:72%;border-radius:50%;width:13%;aspect-ratio:1;background:linear-gradient(#ff9b61,#ffbb6a);transform:translate(-50%,-69%);box-shadow:0 0 54px 12px #ffb65b4d}
-#sea{width:100%;height:31%;position:absolute;left:0;bottom:0}
-#robot,#alt{display:block;position:absolute;inset:0;height:100%;width:100%;z-index:1;border-radius:25px}
-#robot{cursor:grab;touch-action:none;outline-offset:-4px}
+.stage{scroll-margin-top:88px;height:clamp(398px,50vh,547px);min-width:0;position:relative;isolation:isolate;background:#e8eef4}
+.stage:before{content:"";position:absolute;inset:-8% -50% -12%;pointer-events:none;transform:perspective(265px) rotateX(55deg);background-image:linear-gradient(#a4b8c753 1px,transparent 1px),linear-gradient(90deg,#a4b8c753 1px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(transparent,#000 44%)}
+#robot,#alt{display:block;position:absolute;inset:0;height:100%;width:100%;z-index:1;border-radius:inherit}
+#robot{scroll-margin-top:88px;cursor:grab;touch-action:none;outline-offset:-4px}
 #robot.grab{cursor:grabbing}
-#alt{fill:none;stroke:none;height:105%;top:-3%}
-.glass,.pill,.caption{background:#ffffffae;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #ffffff79;color:#294965;position:absolute;z-index:2}
-.pill{top:20px;left:21px;border-radius:50px;gap:6px;font-size:12px;letter-spacing:.04em;font-weight:500;padding:8px 12px;pointer-events:none}
+#alt{fill:none;stroke:none}
+.glass,.pill,.caption{background:#ffffffe0;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);box-shadow:inset 0 0 0 1px #ffffffc2,0 1px 4px #2849690a;color:#294965;z-index:2}
+.pill{position:absolute;top:18px;left:19px;border-radius:50px;gap:7px;font-size:12px;letter-spacing:.045em;font-weight:500;padding:8px 12px;pointer-events:none}
 .pill svg{height:16px;width:16px}
-.glass{top:19px;right:20px}
-.glass:hover{background:#fff}
-#drag{position:absolute;bottom:17px;left:21px;z-index:2;pointer-events:none;color:white;text-shadow:0 1px 5px #124669;letter-spacing:.1em;font-size:11px}
-.caption{bottom:14px;right:18px;font-size:12px;line-height:1.6;border-radius:19px;padding:5px 12px}
+.camera-tools{position:absolute;top:17px;right:18px;z-index:2;display:flex;align-items:center;gap:7px}
+.camera-tools .glass{min-height:34px}
+#flipView{padding:0 13px;border-radius:18px;font-size:12px;letter-spacing:.03em}
+.glass:hover{background:white}
+#drag{position:absolute;bottom:17px;left:21px;z-index:2;pointer-events:none;color:#425e74;font-size:11px;letter-spacing:.045em;text-shadow:0 0 4px #ffffffce}
+#drag span+span{display:none}
+@media(pointer:coarse){#drag span:first-child{display:none}#drag span+span{display:inline}}
+.caption{position:absolute;bottom:14px;right:18px;font-size:12px;line-height:1.6;border-radius:19px;padding:5px 12px}
+@media(max-width:540px){.stage:has(.caption:not([hidden])) #drag{display:none}}
+@media(max-width:359px){.stage .pill svg{display:none}.stage .pill{left:10px}.stage .camera-tools{right:10px;gap:5px}#flipView{padding-inline:11px}}
 .timeline{padding:18px 23px 15px}
 #count{font-size:12px;font-weight:400;color:var(--grey);letter-spacing:.03em;margin-left:6px}
 #steps{display:flex;align-items:center;gap:9px;overflow:auto;padding:10px 1px 13px;scrollbar-width:thin;min-height:73px}
@@ -163,8 +168,8 @@ body:has(#bar:not([hidden])){padding-bottom:84px}
  .stage{width:100%;height:clamp(290px,81vw,410px);border-radius:22px}
  .timeline{width:100%;order:3;padding:14px 17px}
  .control{width:100%;min-height:0;padding:17px 20px 20px}
- .pill{top:14px;left:15px}.glass{right:15px;top:13px}
- #drag{font-size:10px;bottom:11px;left:14px}
+ .pill{top:14px;left:15px}.camera-tools{right:14px;top:13px}
+ #drag{font-size:10px;bottom:11px;left:14px}.pill{font-size:11px;padding:8px 10px}
  nav{margin-bottom:19px}.presets{gap:8px;padding:13px 0 16px;margin-bottom:12px}
  .presets button{min-height:43px;padding:0 4px}.slider{min-height:42px}
  .speed{margin-bottom:10px}
